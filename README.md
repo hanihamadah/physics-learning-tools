@@ -10,4 +10,7 @@ Live portfolio: https://physics-learning-tools.hani-hamadeh.workers.dev/
 - Momentum & Impulse Mastery Trainer
 - Distance and Displacement Simulation
 - Pulley System Simulation
+- Motion Story: Distance to Graphs
+- Motion Graph Builder: x–t
+- Motion Graph Builder: v–t
 - AUS PHY001 Preparatory Physics

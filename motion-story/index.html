@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Far Did He Walk?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+/* One light theme on white by design (Hani's rule, 05/10/2026).
+   Layout: one screen, filled top to bottom. Phones first (95 % of students): portrait = header, scene at full width,
+   a big caption filling the middle, thumb controls at the bottom. Landscape / Mac = scene fills the middle, caption under it.
+   Teacher or student paces it: Next / tap / swipe / Space / arrow keys. */
+:root{
+  /* Locked claret palette: white ground, black ink, claret titles; crimson, medium blue, Yale blue, indigo accents; greys = black tints */
+  --bg:#FFFFFF; --ink:#000000; --muted:#5A5A5A; --line:#BDBDBD;
+  --title:#7B1034; --crimson:#DC143C; --blue:#0047AB; --yale:#00356B; --indigo:#4B0082;
+  --indigo-tint:rgba(75,0,130,.14); --blue-tint:rgba(0,71,171,.10);
+  --font-display:"Lexend","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-ui:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+html,body{ height:100% }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-display); overflow:hidden;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100% }
+
+.app{ height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto;
+  padding-inline:clamp(16px,3vw,56px); padding-block:10px 12px; gap:clamp(4px,1vh,12px) }
+
+/* header */
+.hdr{ display:flex; align-items:center; gap:8px 16px; border-bottom:1.5px solid var(--yale); padding-bottom:8px; flex-wrap:wrap }
+.crest{ height:34px; width:auto }
+.hdr h1{ font:800 clamp(18px,2.2vw,30px)/1.1 var(--font-display); color:var(--title); margin:0; text-wrap:balance; min-width:0 }
+.hdr h1.swap{ animation:swap .45s cubic-bezier(.2,.8,.2,1) }
+@keyframes swap{ from{ transform:translateY(-.5em) } to{ transform:none } }
+.tabs{ display:flex; gap:6px; flex-wrap:wrap }
+.tab{ font:600 14px var(--font-display); min-height:32px; padding:4px 12px; border-radius:999px; border:1.5px solid var(--line); background:var(--bg); color:var(--muted); cursor:pointer }
+.tab[aria-current="true"]{ border-color:var(--yale); background:var(--yale); color:#FFFFFF }
+.tab:focus-visible{ outline:3px solid var(--blue); outline-offset:2px }
+.tab:not([aria-current="true"]) .tl{ display:none }
+.hdr .right{ margin-left:auto; text-align:right; font-family:var(--font-ui) }
+.hdr .school{ font-weight:700; font-size:10pt; letter-spacing:.04em; color:var(--yale) }
+.hdr .meta{ font-weight:700; font-size:10pt; color:var(--muted) }
+
+/* scene */
+.stage{ min-height:0; display:flex; cursor:pointer }
+.scene{ width:100%; height:100%; display:block }
+.scene[hidden]{ display:none }
+.fade{ transition:opacity .6s ease }
+.off{ opacity:0 }
+.dim{ opacity:.18 }
+.faint{ opacity:.3 }
+.ground{ stroke:var(--ink); stroke-width:4; stroke-linecap:round }
+.trail{ stroke:var(--blue); stroke-width:10; stroke-linecap:round; opacity:.85 }
+.trail.back{ stroke:var(--crimson) }
+.fig line{ stroke:var(--ink); stroke-width:9; stroke-linecap:round }
+.fig circle{ fill:var(--bg); stroke:var(--ink); stroke-width:9 }
+.tick{ stroke:var(--ink); stroke-width:3 }
+.tick.minor{ stroke:var(--line) }
+.tnum{ fill:var(--ink); font:700 40px var(--font-display); text-anchor:middle; font-variant-numeric:tabular-nums }
+.guide{ stroke:var(--line); stroke-width:3; stroke-dasharray:10 10 }
+.dimline{ stroke:var(--ink); stroke-width:5 }
+.dimlabel{ font:800 84px var(--font-display); text-anchor:middle }
+.c-q{ fill:var(--crimson) } .c-sym{ fill:var(--indigo) } .c-num{ fill:var(--blue) } .c-unit{ fill:var(--crimson) } .c-ink{ fill:var(--ink) }
+.pin text{ font:800 46px var(--font-display); fill:#FFFFFF; text-anchor:middle; dominant-baseline:central }
+.onem rect{ fill:var(--indigo-tint) }
+.onem text{ font:800 44px var(--font-display); fill:var(--indigo); text-anchor:middle }
+.onem line, .secs line{ stroke:var(--indigo); stroke-width:4 }
+.bar-d{ stroke:var(--ink); stroke-width:5 }
+.arr{ stroke-width:7; fill:none }
+.arr.b{ stroke:var(--blue) } .arr.c{ stroke:var(--crimson) } .arr.i{ stroke:var(--indigo) }
+.lab{ font:800 50px var(--font-display); text-anchor:middle; dominant-baseline:central }
+.lab.sm{ font-size:44px }
+.lab .sub{ font-size:.6em }
+.lab-bg{ fill:var(--bg) }
+.cmp-arrow{ stroke:var(--ink); stroke-width:5 }
+.cmp-t{ font:800 44px var(--font-display); fill:var(--ink); dominant-baseline:central }
+.cmp-bg{ fill:var(--indigo-tint); opacity:0; transition:opacity .4s }
+.compass.hl .cmp-bg{ opacity:1 }
+.compass.hl .cmp-t{ fill:var(--indigo) }
+.clock-bg{ fill:var(--bg); stroke:var(--ink); stroke-width:4; transition:fill .4s, stroke .4s }
+.clock-t{ font:800 50px var(--font-display); text-anchor:middle; dominant-baseline:central; font-variant-numeric:tabular-nums }
+.clock.hl .clock-bg{ fill:var(--indigo-tint); stroke:var(--indigo) }
+
+/* caption */
+.cap{ height:clamp(130px,30vh,340px); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.4em; cursor:pointer; min-height:0 }
+.cap .say, .cap .ask{ margin:0; font-weight:800; line-height:1.12; font-size:clamp(26px,min(4.6vw,7.2vh),84px); text-wrap:balance }
+.cap .line{ margin:0; font-weight:800; line-height:1.15; font-size:clamp(24px,min(3.9vw,6.4vh),72px); text-wrap:balance }
+.cap .line.sm{ font-size:clamp(20px,min(3vw,5vh),56px) }
+.cap .ask{ color:var(--title) }
+.cap .hint{ margin:0; font-weight:400; color:var(--muted); font-size:clamp(18px,min(2.5vw,4vh),44px); text-wrap:balance; max-width:60ch }
+.cap .hint b{ color:var(--ink); font-weight:600 }
+.cap .hint .sym, .cap .hint .num, .cap .hint .unit{ font-weight:600 }
+.cap sub{ font-size:.6em; vertical-align:-.25em; line-height:0; font-style:normal }
+.a{ color:var(--yale) } .b{ color:var(--crimson) }
+.sym{ color:var(--indigo); font-style:italic } .num{ color:var(--blue) } .unit{ color:var(--crimson) }
+.pos{ color:var(--blue) }
+.nowrap{ white-space:nowrap }
+.sep{ white-space:pre }
+.chip{ display:inline-block; padding:0 .35em; border-radius:.2em; background:var(--indigo-tint) }
+.enter > *{ animation:rise .55s cubic-bezier(.2,.8,.2,1) both }
+.enter > *:nth-child(2){ animation-delay:.35s }
+@keyframes rise{ from{ transform:translateY(.45em) } to{ transform:none } }   /* motion only: text is readable from the first frame */
+
+.eq{ display:flex; align-items:flex-start; justify-content:center; gap:.28em; font-weight:800; line-height:1; font-size:clamp(48px,min(8vw,11.5vh),160px) }
+.eq .part{ display:flex; flex-direction:column; align-items:center; gap:.12em; animation:pop .5s cubic-bezier(.2,1.4,.4,1) both }
+.eq .part small{ font-size:.2em; font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-style:normal; color:var(--muted) }
+.eq .part:nth-child(2){ animation-delay:.25s } .eq .part:nth-child(3){ animation-delay:.5s } .eq .part:nth-child(4){ animation-delay:.75s }
+@keyframes pop{ from{ transform:scale(.7) } to{ transform:none } }
+
+.cmp{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,4vw,72px); text-align:left; width:min(100%,1200px) }
+.cmp > div{ border-top:4px solid var(--ink); padding-top:.3em; min-width:0 }
+.cmp > div:last-child{ border-top-color:var(--indigo) }
+.cmp.three{ grid-template-columns:repeat(3,1fr) }
+.cmp.three > div:nth-child(1){ border-top-color:var(--blue) }
+.cmp.three > div:nth-child(2){ border-top-color:var(--muted) }
+.cmp.three > div:nth-child(3){ border-top-color:var(--crimson) }
+/* x–t graph (pages 5–7) */
+.ggrid line{ stroke:#E4E4E4; stroke-width:2 }
+.gaxes line{ stroke:var(--ink); stroke-width:5; transition:stroke .3s }
+.gaxes.hl line{ stroke:var(--indigo); stroke-width:8 }
+.gnum{ fill:var(--ink); font:600 36px var(--font-display); text-anchor:middle; font-variant-numeric:tabular-nums }
+.gax{ font:800 44px var(--font-display) }
+.gseg{ stroke-width:10; stroke-linecap:round; transition:opacity .4s }
+.gseg.up{ stroke:var(--blue) } .gseg.down{ stroke:var(--crimson) } .gseg.flat{ stroke:var(--muted) }
+.gseg.focus{ stroke-width:16 }
+.tri .run{ stroke:var(--ink); stroke-width:4; stroke-dasharray:12 10 }
+.gdot{ fill:var(--indigo); stroke:#FFFFFF; stroke-width:5 }
+.varea{ fill:var(--blue); fill-opacity:.16; transition:opacity .4s }
+.vert circle{ fill:var(--bg); stroke:var(--indigo); stroke-width:6 }
+.readout rect{ fill:var(--bg); stroke:var(--ink); stroke-width:4 }
+.rdt{ font:800 44px var(--font-display); text-anchor:middle; dominant-baseline:central; font-variant-numeric:tabular-nums; white-space:pre }
+.cmp h3{ margin:0 0 .15em; font-weight:800; font-size:clamp(22px,min(3.2vw,5.2vh),58px) }
+.cmp p{ margin:0; font-size:clamp(17px,min(2.3vw,3.7vh),40px); color:var(--muted) }
+.cmp p.ex{ margin-top:.2em; color:var(--ink); font-weight:800; font-size:clamp(20px,min(2.9vw,4.6vh),52px) }
+
+/* controls */
+.bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4em; min-height:52px; min-width:52px; padding:0 20px; border-radius:12px;
+  font:600 clamp(16px,1.5vw,22px) var(--font-display); border:2px solid var(--yale); color:var(--yale); background:var(--bg); cursor:pointer }
+.btn svg{ width:1.3em; height:1.3em; flex:none }
+.btn:hover{ background:var(--blue-tint) }
+.btn.primary{ background:var(--yale); color:#FFFFFF }
+.btn.primary:hover{ background:var(--blue) }
+.btn:disabled, .btn.primary:disabled{ opacity:.35; cursor:default; background:var(--bg); color:var(--yale) }
+.btn:focus-visible{ outline:3px solid var(--blue); outline-offset:3px }
+.btn[aria-pressed="false"] .on, .btn[aria-pressed="true"] .mute{ display:none }
+.dots{ display:flex; gap:7px; margin-inline:auto; align-items:center; flex-wrap:wrap; justify-content:center }
+.dot{ width:13px; height:13px; border-radius:50%; border:2px solid var(--yale); background:var(--bg) }
+.dot.on{ background:var(--yale) }
+.keys{ font-family:var(--font-ui); font-size:13px; color:var(--muted) }
+@media (max-width:1500px){ .keys{ display:none } }
+
+/* phones and tablets held upright: scene at full width, caption takes the rest, thumb bar at the bottom */
+@media (orientation:portrait){
+  .app{ grid-template-rows:auto minmax(0,1fr) auto auto; padding-inline:12px; padding-block:8px 10px; gap:8px }
+  .stage{ align-items:center }
+  .scene{ height:auto; max-height:100% }
+  .cap{ height:auto; min-height:38vh; max-height:52vh; overflow-y:auto; justify-content:center; padding-block:4px }
+  .cap .say, .cap .ask{ font-size:clamp(28px,9vw,76px) }
+  .cap .line{ font-size:clamp(24px,7.4vw,64px) }
+  .cap .line.sm{ font-size:clamp(20px,6vw,50px) }
+  .cap .hint{ font-size:clamp(18px,5vw,38px) }
+  .sep{ display:block; height:0; overflow:hidden }
+  .eq{ font-size:clamp(60px,19vw,170px) }
+  .cmp, .cmp.three{ grid-template-columns:1fr; gap:10px }
+  .gnum{ font-size:46px } .gax{ font-size:54px } .gseg{ stroke-width:14 } .gseg.focus{ stroke-width:20 }
+  .cmp h3{ font-size:clamp(20px,5.8vw,48px) } .cmp p{ font-size:clamp(15px,4vw,32px) } .cmp p.ex{ font-size:clamp(18px,5.4vw,44px) }
+  /* bigger strokes and labels so the scene reads at phone width */
+  .fig line, .fig circle{ stroke-width:12 } .ground{ stroke-width:6 } .trail{ stroke-width:14 } .arr{ stroke-width:10 }
+  .lab{ font-size:64px } .lab.sm{ font-size:56px } .tnum{ font-size:52px } .pin text{ font-size:54px } .clock-t{ font-size:58px } .cmp-t{ font-size:52px }
+  .hdr .right{ order:2 } .hdr h1{ order:3; flex:1 1 100%; font-size:clamp(20px,6vw,34px) } .tabs{ order:4 }
+  .dots{ order:-1; flex-basis:100% }
+  .bar .next{ flex:1 }
+}
+@media (max-width:700px){
+  .crest{ height:28px }
+  .hdr .school, .hdr .meta{ font-size:8pt }
+  .tab .tl{ display:none }
+  .tab{ min-width:40px; padding:4px 10px; font-size:16px }
+  .btn{ padding:0 14px }
+  .btn .txt{ display:none }
+  .dots{ order:-1; flex-basis:100% }
+  .dot{ width:11px; height:11px }
+  .bar .next{ flex:1 }
+}
+/* phones held sideways: very little height, so keep everything slim */
+@media (orientation:landscape) and (max-height:500px){
+  .app{ padding-block:4px 6px; gap:4px }
+  .hdr{ padding-bottom:4px } .crest{ height:24px } .hdr .meta{ display:none }
+  .cap{ height:34vh } .btn{ min-height:44px }
+  .tab .tl{ display:none }
+  .cmp h3{ font-size:20px } .cmp p{ font-size:15px } .cmp p.ex{ font-size:19px; margin-top:.1em }
+}
+
+/* TikTok video mode: no buttons, keep clear of TikTok's own top tabs, right-hand buttons and bottom caption */
+.vpart, .endcard{ display:none }
+body.video .bar .btn, body.video .tabs, body.video .keys, body.video .hdr .right{ display:none }
+body.video .app{ padding-block:56px 150px; padding-inline:20px 66px; position:relative }
+/* TikTok's right-hand buttons sit in the lower half only, so the scene can use the full width */
+body.video .stage{ margin-inline:-14px -58px }
+body.video .cap{ min-height:0; max-height:none; overflow:visible }
+body.video .gnum{ font-size:54px } body.video .gax{ font-size:60px } body.video .lab{ font-size:70px }
+body.video .rdt{ font-size:50px } body.video .tnum{ font-size:56px }
+body.video .vpart{ display:inline-block; font:800 15px var(--font-display); color:#FFFFFF; background:var(--yale); border-radius:999px; padding:4px 12px }
+body.video.ended .endcard{ display:flex; position:fixed; inset:0; background:var(--bg); flex-direction:column; align-items:center; justify-content:center;
+  gap:18px; text-align:center; padding:56px 66px 150px 20px; z-index:5 }
+.endcard .vpart{ font-size:22px; padding:6px 18px }
+.end-1{ margin:0; font-weight:800; font-size:40px; line-height:1.1; color:var(--title) }
+.end-2{ margin:0; font-weight:800; font-size:19px; color:var(--blue); white-space:nowrap }
+.end-3{ margin:0; font-size:20px; color:var(--muted) }
+
+@media (prefers-reduced-motion:reduce){
+  .fade{ transition:none } .enter > *, .eq .part, .hdr h1.swap{ animation:none }
+}
+</style>
+<meta name="description" content="Motion, one step at a time: distance, displacement, speed, velocity, x–t graphs and acceleration, with a walking stick figure.">
+<style>
+[hidden]{ display:none !important }
+html{ box-sizing:border-box; padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px) }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="hdr">
+    <h1 id="title" aria-live="polite">Distance</h1>
+    <span class="vpart" id="vpart"></span>
+    <div class="tabs" id="tabs">
+      <button class="tab" type="button">1<span class="tl"> · Distance</span></button>
+      <button class="tab" type="button">2<span class="tl"> · Displacement</span></button>
+      <button class="tab" type="button">3<span class="tl"> · Speed</span></button>
+      <button class="tab" type="button">4<span class="tl"> · Velocity</span></button>
+      <button class="tab" type="button">5<span class="tl"> · x–t: one way</span></button>
+      <button class="tab" type="button">6<span class="tl"> · x–t: turn back</span></button>
+      <button class="tab" type="button">7<span class="tl"> · x–t: a stop</span></button>
+      <button class="tab" type="button">8<span class="tl"> · Acceleration</span></button>
+    </div>
+    <div class="right">
+      <div class="meta">Grade 12 · Physics · Motion</div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <!-- PAGE 1: A to B, 6 m. 200 scene units = 1 m -->
+    <svg id="scene1" class="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks from point A to point B, 6 meters apart">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+      </defs>
+      <g id="dim" class="fade off">
+        <line class="guide" x1="200" y1="160" x2="200" y2="430"/>
+        <line class="guide" x1="1400" y1="160" x2="1400" y2="430"/>
+        <line class="dimline" x1="214" y1="160" x2="1386" y2="160" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text id="dimLabel" class="dimlabel" x="800" y="125"></text>
+      </g>
+      <g id="oneM" class="onem fade off">
+        <rect x="200" y="444" width="200" height="30"/>
+        <line x1="204" y1="395" x2="396" y2="395"/>
+        <line x1="204" y1="380" x2="204" y2="410"/>
+        <line x1="396" y1="380" x2="396" y2="410"/>
+        <text x="300" y="365">1 m</text>
+      </g>
+      <g id="ruler1" class="fade off"></g>
+      <line class="ground" x1="60" y1="440" x2="1540" y2="440"/>
+      <line id="trail1" class="trail" x1="200" y1="440" x2="200" y2="440"/>
+      <g class="pin"><circle cx="200" cy="592" r="36" fill="#00356B"/><text x="200" y="594">A</text></g>
+      <g class="pin"><circle cx="1400" cy="592" r="36" fill="#DC143C"/><text x="1400" y="594">B</text></g>
+    </svg>
+
+    <!-- PAGE 2: 5 m East (A to B), then 2 m West (B to C). x(m) = 250 + 200·m -->
+    <svg id="scene2" class="scene" viewBox="0 0 1600 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks 5 meters East from A to B, then 2 meters West from B to C" hidden>
+      <defs>
+        <marker id="ahB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0047AB"/></marker>
+        <marker id="ahC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC143C"/></marker>
+        <marker id="ahI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B0082"/></marker>
+        <marker id="ahK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+      </defs>
+      <g id="compass" class="compass">
+        <rect class="cmp-bg" x="1090" y="40" width="490" height="80" rx="14"/>
+        <text class="cmp-t" x="1140" y="80" text-anchor="end">W</text>
+        <line class="cmp-arrow" x1="1170" y1="80" x2="1370" y2="80" marker-end="url(#ahK)"/>
+        <text class="cmp-t" x="1395" y="80">E (+)</text>
+      </g>
+      <g id="dbars" class="fade off">
+        <line class="bar-d" x1="250" y1="160" x2="1250" y2="160"/>
+        <line class="bar-d" x1="250" y1="140" x2="250" y2="180"/><line class="bar-d" x1="1250" y1="140" x2="1250" y2="180"/>
+        <text class="lab" x="750" y="160"><tspan class="c-sym">d</tspan><tspan class="c-sym sub" dy="12">1</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">5</tspan><tspan class="c-unit"> m</tspan></text>
+        <line class="bar-d" x1="850" y1="240" x2="1250" y2="240"/>
+        <line class="bar-d" x1="850" y1="220" x2="850" y2="260"/><line class="bar-d" x1="1250" y1="220" x2="1250" y2="260"/>
+        <text class="lab" x="1050" y="240"><tspan class="c-sym">d</tspan><tspan class="c-sym sub" dy="12">2</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">2</tspan><tspan class="c-unit"> m</tspan></text>
+      </g>
+      <g id="dx" class="fade off">
+        <line class="guide" x1="250" y1="80" x2="250" y2="530"/>
+        <line class="guide" x1="850" y1="80" x2="850" y2="530"/>
+        <line class="guide" x1="1250" y1="160" x2="1250" y2="530"/>
+        <g id="dxT" class="fade">
+          <line class="arr i" x1="250" y1="80" x2="838" y2="80" marker-end="url(#ahI)"/>
+          <text class="lab" x="550" y="80"><tspan class="c-sym">Δx</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">3</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink"> East</tspan></text>
+        </g>
+        <g id="dx1" class="fade">
+          <line class="arr b" x1="250" y1="160" x2="1238" y2="160" marker-end="url(#ahB)"/>
+          <text class="lab" x="750" y="160"><tspan class="c-sym">Δx</tspan><tspan class="c-sym sub" dy="12">1</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">+5</tspan><tspan class="c-unit"> m</tspan></text>
+        </g>
+        <g id="dx2" class="fade">
+          <line class="arr c" x1="1250" y1="240" x2="862" y2="240" marker-end="url(#ahC)"/>
+          <text class="lab" x="1050" y="240"><tspan class="c-sym">Δx</tspan><tspan class="c-sym sub" dy="12">2</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">−2</tspan><tspan class="c-unit"> m</tspan></text>
+        </g>
+      </g>
+      <g id="ruler2" class="fade off"></g>
+      <line class="ground" x1="100" y1="540" x2="1540" y2="540"/>
+      <line id="trail2a" class="trail" x1="250" y1="540" x2="250" y2="540"/>
+      <line id="trail2b" class="trail back" x1="1250" y1="522" x2="1250" y2="522"/>
+      <g class="pin"><circle cx="250" cy="692" r="36" fill="#00356B"/><text x="250" y="694">A</text></g>
+      <g class="pin"><circle cx="850" cy="692" r="36" fill="#DC143C"/><text x="850" y="694">C</text></g>
+      <g class="pin"><circle cx="1250" cy="692" r="36" fill="#4B0082"/><text x="1250" y="694">B</text></g>
+    </svg>
+
+    <!-- PAGE 3: A to B, 6 m in 3 s (the walk runs in real time, 2 m/s) -->
+    <svg id="scene3" class="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks 6 meters from A to B in 3 seconds while a clock counts" hidden>
+      <defs>
+        <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+      </defs>
+      <g id="clock3" class="clock">
+        <rect class="clock-bg" x="1250" y="18" width="330" height="84" rx="16"/>
+        <text class="clock-t" x="1415" y="60"><tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num" id="clock3v">0.0</tspan><tspan class="c-unit"> s</tspan></text>
+      </g>
+      <g id="dim3" class="fade off">
+        <line class="guide" x1="200" y1="160" x2="200" y2="430"/>
+        <line class="guide" x1="1400" y1="160" x2="1400" y2="430"/>
+        <line class="dimline" x1="214" y1="160" x2="1386" y2="160" marker-start="url(#ah3)" marker-end="url(#ah3)"/>
+        <text class="lab" x="800" y="160"><tspan class="c-sym" font-style="italic">d</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">6</tspan><tspan class="c-unit"> m</tspan></text>
+      </g>
+      <g id="secs3" class="secs fade off">
+        <line x1="208" y1="400" x2="592" y2="400"/><line x1="208" y1="385" x2="208" y2="415"/><line x1="592" y1="385" x2="592" y2="415"/>
+        <text class="lab sm" x="400" y="345"><tspan class="c-num">2</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink"> in </tspan><tspan class="c-num">1</tspan><tspan class="c-unit"> s</tspan></text>
+        <line x1="608" y1="400" x2="992" y2="400"/><line x1="608" y1="385" x2="608" y2="415"/><line x1="992" y1="385" x2="992" y2="415"/>
+        <text class="lab sm" x="800" y="345"><tspan class="c-num">2</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink"> in </tspan><tspan class="c-num">1</tspan><tspan class="c-unit"> s</tspan></text>
+        <line x1="1008" y1="400" x2="1350" y2="400"/><line x1="1008" y1="385" x2="1008" y2="415"/>
+        <text class="lab sm" x="1180" y="345"><tspan class="c-num">2</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink"> in </tspan><tspan class="c-num">1</tspan><tspan class="c-unit"> s</tspan></text>
+      </g>
+      <g id="ruler3" class="fade off"></g>
+      <line class="ground" x1="60" y1="440" x2="1540" y2="440"/>
+      <line id="trail3" class="trail" x1="200" y1="440" x2="200" y2="440"/>
+      <g class="pin"><circle cx="200" cy="592" r="36" fill="#00356B"/><text x="200" y="594">A</text></g>
+      <g class="pin"><circle cx="1400" cy="592" r="36" fill="#DC143C"/><text x="1400" y="594">B</text></g>
+    </svg>
+
+    <!-- PAGE 4: 6 m East in 3 s (A to B), then 2 m West in 1 s (B to C). x(m) = 250 + 200·m, ground y = 620 -->
+    <svg id="scene4" class="scene" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks 6 meters East in 3 seconds, then 2 meters West in 1 second, while a clock counts" hidden>
+      <defs>
+        <marker id="ahB4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0047AB"/></marker>
+        <marker id="ahC4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DC143C"/></marker>
+        <marker id="ahI4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B0082"/></marker>
+        <marker id="ahK4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+      </defs>
+      <g id="clock4" class="clock">
+        <rect class="clock-bg" x="20" y="14" width="330" height="84" rx="16"/>
+        <text class="clock-t" x="185" y="56"><tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num" id="clock4v">0.0</tspan><tspan class="c-unit"> s</tspan></text>
+      </g>
+      <g id="compass4" class="compass">
+        <rect class="cmp-bg" x="1090" y="14" width="490" height="84" rx="14"/>
+        <text class="cmp-t" x="1140" y="56" text-anchor="end">W</text>
+        <line class="cmp-arrow" x1="1170" y1="56" x2="1370" y2="56" marker-end="url(#ahK4)"/>
+        <text class="cmp-t" x="1395" y="56">E (+)</text>
+      </g>
+      <g id="dbars4" class="fade off">
+        <line class="bar-d" x1="250" y1="230" x2="1450" y2="230"/>
+        <line class="bar-d" x1="250" y1="210" x2="250" y2="250"/><line class="bar-d" x1="1450" y1="210" x2="1450" y2="250"/>
+        <text class="lab" x="850" y="230"><tspan class="c-sym">d</tspan><tspan class="c-sym sub" dy="12">1</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">6</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink">,  </tspan><tspan class="c-sym">t</tspan><tspan class="c-sym sub" dy="12">1</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">3</tspan><tspan class="c-unit"> s</tspan></text>
+        <line class="bar-d" x1="1050" y1="310" x2="1450" y2="310"/>
+        <line class="bar-d" x1="1050" y1="290" x2="1050" y2="330"/><line class="bar-d" x1="1450" y1="290" x2="1450" y2="330"/>
+        <text class="lab" x="1250" y="310"><tspan class="c-sym">d</tspan><tspan class="c-sym sub" dy="12">2</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">2</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink">,  </tspan><tspan class="c-sym">t</tspan><tspan class="c-sym sub" dy="12">2</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">1</tspan><tspan class="c-unit"> s</tspan></text>
+      </g>
+      <g id="dx4" class="fade off">
+        <line class="guide" x1="250" y1="150" x2="250" y2="610"/>
+        <line class="guide" x1="1050" y1="150" x2="1050" y2="610"/>
+        <line class="guide" x1="1450" y1="230" x2="1450" y2="610"/>
+        <g id="dxT4" class="fade">
+          <line class="arr i" x1="250" y1="150" x2="1038" y2="150" marker-end="url(#ahI4)"/>
+          <text class="lab" x="650" y="150"><tspan class="c-sym">Δx</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">4</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink"> East</tspan></text>
+        </g>
+        <g id="dx14" class="fade">
+          <line class="arr b" x1="250" y1="230" x2="1438" y2="230" marker-end="url(#ahB4)"/>
+          <text class="lab" x="850" y="230"><tspan class="c-sym">Δx</tspan><tspan class="c-sym sub" dy="12">1</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">+6</tspan><tspan class="c-unit"> m</tspan></text>
+        </g>
+        <g id="dx24" class="fade">
+          <line class="arr c" x1="1450" y1="310" x2="1062" y2="310" marker-end="url(#ahC4)"/>
+          <text class="lab" x="1250" y="310"><tspan class="c-sym">Δx</tspan><tspan class="c-sym sub" dy="12">2</tspan><tspan class="c-ink" dy="-12"> = </tspan><tspan class="c-num">−2</tspan><tspan class="c-unit"> m</tspan></text>
+        </g>
+      </g>
+      <g id="ruler4" class="fade off"></g>
+      <line class="ground" x1="100" y1="620" x2="1540" y2="620"/>
+      <line id="trail4a" class="trail" x1="250" y1="620" x2="250" y2="620"/>
+      <line id="trail4b" class="trail back" x1="1450" y1="602" x2="1450" y2="602"/>
+      <g class="pin"><circle cx="250" cy="772" r="36" fill="#00356B"/><text x="250" y="774">A</text></g>
+      <g class="pin"><circle cx="1050" cy="772" r="36" fill="#DC143C"/><text x="1050" y="774">C</text></g>
+      <g class="pin"><circle cx="1450" cy="772" r="36" fill="#4B0082"/><text x="1450" y="774">B</text></g>
+    </svg>
+    <!-- PAGES 5–7: x–t graph on top, walk underneath. Drawn by makeXTPage() -->
+    <svg id="scene5" class="scene" viewBox="0 0 1600 1120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks 6 meters East in 3 seconds while a dot draws its position-time graph" hidden></svg>
+    <svg id="scene6" class="scene" viewBox="0 0 1600 1120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks 6 meters East, then 2 meters West, while a dot draws its position-time graph" hidden></svg>
+    <svg id="scene7" class="scene" viewBox="0 0 1600 1120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure walks East, stops for 2 seconds, then walks West, while a dot draws its position-time graph" hidden></svg>
+    <!-- PAGE 8: V–t graph on top, he speeds up underneath. Drawn by makeVTPage() -->
+    <svg id="scene8" class="scene" viewBox="0 0 1600 1120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stick figure starts at rest and speeds up East for 4 seconds while a dot draws his velocity-time graph" hidden></svg>
+  </div>
+
+  <section id="cap" class="cap" aria-live="polite"></section>
+  <div class="endcard" aria-hidden="true">
+    <span class="vpart" id="endpart"></span>
+    <p class="end-1">Full lesson: link in the post</p>
+    <p class="end-3">Tap or swipe through every step.</p>
+  </div>
+
+  <nav class="bar">
+    <button id="back" class="btn" type="button" aria-label="Back">◀<span class="txt"> Back</span></button>
+    <button id="replay" class="btn" type="button" aria-label="Walk again">↻<span class="txt"> Walk again</span></button>
+    <button id="sound" class="btn" type="button" aria-label="Sound" aria-pressed="true">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6"/><path d="M22 9l-5 6"/></svg>
+      <span class="txt">Sound</span>
+    </button>
+    <div class="dots" id="dots" aria-label="Step"></div>
+    <span class="keys">Tap, swipe, Space or → next · ← back · F full screen</span>
+    <button id="full" class="btn" type="button" aria-label="Full screen">⛶<span class="txt"> Full screen</span></button>
+    <button id="next" class="btn primary next" type="button">Next ▶</button>
+  </nav>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+const VIDEO = location.hash.match(/^#([vr])([1-8])$/), VLOG = [];   // video mode: see the end of this script
+let VSTART = 0;
+const reduce = !VIDEO && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ruler: n meters from x0, half-meter minor ticks, top edge on the ground line y */
+function buildRuler(g, x0, n, y){
+  for (let i = 0; i <= 2 * n; i++){
+    const x = x0 + i * 100, major = i % 2 === 0;
+    el('line', { class: major ? 'tick' : 'tick minor', x1: x, x2: x, y1: y + 2, y2: y + (major ? 38 : 22) }, g);
+    if (major) el('text', { class: 'tnum', x, y: y + 82 }, g).textContent = i / 2;
+  }
+}
+buildRuler($('ruler1'), 200, 6, 440);
+buildRuler($('ruler2'), 250, 6, 540);
+buildRuler($('ruler3'), 200, 6, 440);
+buildRuler($('ruler4'), 250, 6, 620);
+
+/* sound: made in the browser (no files). Starts after the first tap or key, as browsers require. */
+let actx = null, soundOn = true;
+function unlockAudio(){
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) { actx = null; }
+}
+function tone(freq, dur, { type = 'sine', vol = .1, at = 0, to = null } = {}){
+  if (VIDEO){ VLOG.push({ freq, dur, type, vol, to, t: performance.now() / 1000 + at }); return; }
+  if (!soundOn || !actx || actx.state !== 'running') return;
+  const t = actx.currentTime + at, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + .03);
+}
+const sfx = {
+  step:   () => tone(150, .08, { type: 'triangle', vol: .16, to: 70 }),
+  turn:   () => tone(300, .16, { type: 'triangle', vol: .09, to: 190 }),
+  next:   () => tone(740, .07, { vol: .06 }),
+  ask:    () => { tone(523, .13, { vol: .09 }); tone(784, .2, { vol: .09, at: .12 }); },
+  reveal: () => [523, 659, 784].forEach((f, i) => tone(f, .32, { vol: .08, at: i * .09 })),
+  done:   () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .4, { vol: .08, at: i * .1 }))
+};
+let footN = 0;
+function footfall(travel){ const n = Math.floor((travel + 51) / 103); if (n > footN){ footN = n; sfx.step(); } }
+
+/* stick figure: feet at local y = 0, hip at -110. dir 1 faces East, -1 faces West */
+function makeWalker(svg, ground){
+  const g = el('g', { class: 'fig' }, svg);
+  const limb = len => { const l = el('g', {}, g); el('line', { x1: 0, y1: 0, x2: 0, y2: len }, l);
+    const s = el('g', {}, l); el('line', { x1: 0, y1: 0, x2: 0, y2: len }, s); return { l, s, len }; };
+  const armB = limb(38), legB = limb(55);
+  el('line', { x1: 0, y1: -190, x2: 0, y2: -110 }, g);
+  el('circle', { cx: 0, cy: -222, r: 28 }, g);
+  const legF = limb(55), armF = limb(38);
+  const set = (p, y, a, b) => { p.l.setAttribute('transform', `translate(0,${y}) rotate(${a})`);
+    p.s.setAttribute('transform', `translate(0,${p.len}) rotate(${b})`); };
+  return function pose(x, travel, swing, dir){
+    const ph = travel / 206 * 2 * Math.PI;           // one stride cycle ≈ 206 units, so the feet do not slide much
+    const s = Math.sin(ph), c = Math.cos(ph), rest = 1 - swing;
+    const tF = -28 * s * swing - 9 * rest, tB = 28 * s * swing + 9 * rest;   // negative angle = foot forward
+    const drop = 110 * (1 - Math.cos(Math.abs(tF) * Math.PI / 180));
+    g.setAttribute('transform', `translate(${x},${ground + drop}) scale(${dir},1)`);
+    set(legF, -110, tF, 30 * Math.max(0, c) * swing);
+    set(legB, -110, tB, 30 * Math.max(0, -c) * swing);
+    set(armF, -178, 24 * s * swing - 20 * rest, -18 * swing);
+    set(armB, -178, -24 * s * swing + 20 * rest, -18 * swing);
+  };
+}
+
+/* animation: next frame is whichever of rAF or a 20 ms timer fires first, so it still runs where rAF is throttled */
+function tick(f){ let done = false; const go = () => { if (!done){ done = true; f(); } }; requestAnimationFrame(go); setTimeout(go, 20); }
+let walkToken = 0;
+function animate(ms, f){
+  const id = walkToken, t0 = performance.now();
+  return new Promise(res => { (function fr(){
+    if (id !== walkToken) return;
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    f(k); k < 1 ? tick(fr) : res();
+  })(); });
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const setX2 = (id, x) => $(id).setAttribute('x2', x);
+const setClock = (id, t) => { $(id).textContent = t.toFixed(1); };
+
+/* page 1: A (200) to B (1400), 4 s */
+const pose1 = makeWalker($('scene1'), 440);
+function reset1(){ walkToken++; footN = 0; pose1(200, 0, 0, 1); setX2('trail1', 200); }
+function end1(){ walkToken++; pose1(1400, 0, 0, 1); setX2('trail1', 1400); }
+function walk1(){
+  reset1(); if (reduce) return end1();
+  animate(4000, k => { const x = 200 + 1200 * k; pose1(x, x - 200, k < 1 ? 1 : 0, 1); setX2('trail1', x); footfall(x - 200); });
+}
+
+/* page 2: 5 m East (250 → 1250), turn, 2 m West (1250 → 850) */
+const pose2 = makeWalker($('scene2'), 540);
+function reset2(){ walkToken++; footN = 0; pose2(250, 0, 0, 1); setX2('trail2a', 250); setX2('trail2b', 1250); }
+function end2(){ walkToken++; pose2(850, 0, 0, -1); setX2('trail2a', 1250); setX2('trail2b', 850); }
+async function walk2(){
+  reset2(); if (reduce) return end2();
+  const id = walkToken;
+  await animate(3333, k => { const x = 250 + 1000 * k; pose2(x, x - 250, k < 1 ? 1 : 0, 1); setX2('trail2a', x); footfall(x - 250); });
+  await pause(450); if (id !== walkToken) return;
+  pose2(1250, 0, 0, -1); sfx.turn(); footN = 0;
+  await pause(350); if (id !== walkToken) return;
+  await animate(1333, k => { const x = 1250 - 400 * k; pose2(x, 1250 - x, k < 1 ? 1 : 0, -1); setX2('trail2b', x); footfall(1250 - x); });
+}
+
+/* page 3: 6 m in 3 s, real time, with the clock */
+const pose3 = makeWalker($('scene3'), 440);
+function reset3(){ walkToken++; footN = 0; pose3(200, 0, 0, 1); setX2('trail3', 200); setClock('clock3v', 0); }
+function end3(){ walkToken++; pose3(1400, 0, 0, 1); setX2('trail3', 1400); setClock('clock3v', 3); }
+function walk3(){
+  reset3(); if (reduce) return end3();
+  animate(3000, k => { const x = 200 + 1200 * k; pose3(x, x - 200, k < 1 ? 1 : 0, 1); setX2('trail3', x); setClock('clock3v', 3 * k); footfall(x - 200); });
+}
+
+/* page 4: 6 m East in 3 s, then 2 m West in 1 s. The turn is instant, so the clock never stops */
+const pose4 = makeWalker($('scene4'), 620);
+function reset4(){ walkToken++; footN = 0; pose4(250, 0, 0, 1); setX2('trail4a', 250); setX2('trail4b', 1450); setClock('clock4v', 0); }
+function end4(){ walkToken++; pose4(1050, 0, 0, -1); setX2('trail4a', 1450); setX2('trail4b', 1050); setClock('clock4v', 4); }
+async function walk4(){
+  reset4(); if (reduce) return end4();
+  await animate(3000, k => { const x = 250 + 1200 * k; pose4(x, x - 250, k < 1 ? 1 : 0, 1); setX2('trail4a', x); setClock('clock4v', 3 * k); footfall(x - 250); });
+  sfx.turn(); footN = 0;
+  await animate(1000, k => { const x = 1450 - 400 * k; pose4(x, 1450 - x, k < 1 ? 1 : 0, -1); setX2('trail4b', x); setClock('clock4v', 3 + k); footfall(1450 - x); });
+}
+
+/* captions */
+const sym = (t, n) => `<span class="sym">${t}${n ? `<sub>${n}</sub>` : ''}</span>`;
+const D = n => sym('d', n), DX = n => sym('Δx', n), T = n => sym('t', n), V = sym('V'), SP = sym('S'), SAV = sym('S', 'av'), VAV = sym('V', 'av');
+const W = s => `<span class="nowrap">${s}</span>`, SEP = '<span class="sep"> · </span>';
+const N = v => `<span class="num">${v}</span>`, U = '<span class="unit">m</span>', S = '<span class="unit">s</span>', MS = '<span class="unit nowrap">m/s</span>';
+
+const caps1 = [
+  `<p class="say">He walks from <span class="a">A</span> to <span class="b">B</span>.</p>
+   <p class="hint">Watch his path along the floor.</p>`,
+  `<p class="ask">How much distance did he move?</p>
+   <p class="hint">Count the spaces on the ruler from <b>A</b> to <b>B</b>.</p>`,
+  `<p class="say">We call distance <span class="sym chip">d</span></p>
+   <p class="hint"><b>d</b> is a <b>symbol</b>: a letter that stands for a quantity.</p>`,
+  `<p class="say">The unit is the <span class="unit">meter</span>. We write it <span class="unit chip">m</span></p>
+   <p class="hint">Each space on the ruler is <b>1 m</b>.</p>`,
+  `<div class="eq" aria-label="d equals 6 meters">
+     <span class="part sym">d<small>symbol</small></span>
+     <span class="part">=<small>&nbsp;</small></span>
+     <span class="part num">6<small>number</small></span>
+     <span class="part unit">m<small>unit</small></span>
+   </div>
+   <p class="hint">Say it: “<b>d</b> equals <b>6 meters</b>.”</p>`
+];
+
+const caps2 = [
+  `<p class="say">He walks ${N(5)} ${U} East, then ${N(2)} ${U} West.</p>
+   <p class="hint">Watch both legs of the trip.</p>`,
+  `<p class="ask">How much distance did he move?</p>
+   <p class="hint">Use the ruler for each leg.</p>`,
+  `<p class="line">${W(`Leg 1: ${D(1)} = ${N(5)} ${U}`)}${SEP}${W(`Leg 2: ${D(2)} = ${N(2)} ${U}`)}</p>
+   <p class="hint">Each leg has its own distance.</p>`,
+  `<p class="line">${W(`${D()} = ${D(1)} + ${D(2)}`)} ${W(`= ${N(5)} + ${N(2)} = ${N(7)} ${U}`)}</p>
+   <p class="hint">Distance: add the legs.</p>`,
+  `<p class="line">${W(`${DX()} = ${DX(1)} + ${DX(2)}`)} ${W(`= ${N(5)} + (${N('−2')})`)} ${W(`= ${N(3)} ${U} East`)}</p>
+   <p class="hint">Same trip, new quantity: ${DX()}</p>`,
+  `<p class="say">We added <span class="chip">direction</span> to ${DX()}</p>
+   <p class="hint">${D()} tells how far. ${DX()} tells how far <b>and which way</b>.</p>`,
+  `<p class="say">We call ${DX()} <span class="chip">displacement</span></p>
+   <p class="hint">Displacement: how far, and which way.</p>`,
+  `<p class="say">East is our <span class="pos">positive (+)</span> direction.</p>
+   <p class="hint">We choose it before we start.</p>`,
+  `<p class="line">${DX(1)} goes East → ${DX(1)} &gt; 0</p>
+   <p class="hint">Same way as the positive direction: ${DX(1)} = <b>+5 m</b></p>`,
+  `<p class="line">${DX(2)} goes West → ${DX(2)} &lt; 0</p>
+   <p class="hint">Opposite to the positive direction, so it is minus: ${DX(2)} = <b>−2 m</b></p>`,
+  `<p class="say">Why ${N(3)} ${U} <b>East</b>?</p>
+   <p class="hint">The “number” of ${DX(1)} (<b>5</b>) is bigger than the “number” of ${DX(2)} (<b>2</b>), so East wins.</p>`,
+  `<p class="say">This “number” is called the <span class="chip">magnitude</span></p>
+   <p class="hint">${DX(1)} = +5 m → magnitude <b>5 m</b> &nbsp;·&nbsp; ${DX(2)} = −2 m → magnitude <b>2 m</b></p>`,
+  `<p class="line">${DX()} = ${N(3)} ${U} <span class="chip">East</span></p>
+   <p class="say">“East” is called the <span class="chip">direction</span> of the displacement.</p>`,
+  `<div class="cmp">
+     <div><h3>Distance ${D()}</h3><p>magnitude only</p><p>no direction, never negative</p><p class="ex">${D()} = ${N(7)} ${U}</p></div>
+     <div><h3>Displacement ${DX()}</h3><p>magnitude + direction</p><p>can be + or −</p><p class="ex">${DX()} = ${N(3)} ${U} East</p></div>
+   </div>`,
+  `<p class="ask">${DX()} = −30 m. What is its magnitude?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${DX()} = ${N('−30')} ${U}`)} ${W(`→ magnitude = ${N(30)} ${U}`)}</p>
+   <p class="hint">The minus sign only tells the direction: <b>West</b>.</p>`
+];
+
+const caps3 = [
+  `<p class="say">He walks from <span class="a">A</span> to <span class="b">B</span>.</p>
+   <p class="hint">This time, watch the clock too.</p>`,
+  `<p class="ask">How fast did he move?</p>
+   <p class="hint">We need two things: how far, and how long.</p>`,
+  `<p class="say">How far: ${D()} = ${N(6)} ${U}</p>
+   <p class="hint">The distance, like on page 1.</p>`,
+  `<p class="say">How long: ${T()} = ${N(3)} ${S}</p>
+   <p class="hint">${T()} is the symbol for time. The unit is the <b>second</b>, written <b>s</b>.</p>`,
+  `<p class="say">Each second, he moves ${N(2)} ${U}</p>
+   <p class="hint">1 s → 2 m &nbsp;·&nbsp; 2 s → 4 m &nbsp;·&nbsp; 3 s → 6 m</p>`,
+  `<p class="say">This is called <span class="chip">speed</span></p>
+   <p class="hint">Speed: how far he moves in each second.</p>`,
+  `<p class="say">We write speed as ${SP}</p>
+   <p class="hint">${SP} is a symbol, like ${D()} and ${T()}.</p>`,
+  `<p class="line">${SP} = ${D()} ÷ ${T()}</p>
+   <p class="hint">Speed = distance ÷ time</p>`,
+  `<p class="line">${SP} = ${N(6)} ÷ ${N(3)} = ${N(2)} ${MS}</p>
+   <p class="hint">6 m in 3 s</p>`,
+  `<p class="say">The unit is ${MS}</p>
+   <p class="hint">Read it “<b>meters per second</b>”: ${SP} = 2 m/s is “2 meters per second”.</p>`,
+  `<p class="ask">He walks 12 m in 4 s. What is ${SP}?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${SP} = ${D()} ÷ ${T()}`)} ${W(`= ${N(12)} ÷ ${N(4)} = ${N(3)} ${MS}`)}</p>
+   <p class="hint">3 meters per second.</p>`
+];
+
+const caps4 = [
+  `<p class="line">New trip: ${N(6)} ${U} East in ${N(3)} ${S}, then ${N(2)} ${U} West in ${N(1)} ${S}</p>
+   <p class="hint">Watch the clock and both legs.</p>`,
+  `<p class="ask">How fast did he move over the whole trip?</p>
+   <p class="hint">Two legs, two times.</p>`,
+  `<p class="line">${W(`Leg 1: ${D(1)} = 6 m, ${T(1)} = 3 s`)}${SEP}${W(`Leg 2: ${D(2)} = 2 m, ${T(2)} = 1 s`)}</p>
+   <p class="hint">Each leg has its own distance and its own time.</p>`,
+  `<p class="say">Two legs or more: <span class="chip">average speed</span> ${SAV}</p>
+   <p class="hint">One leg is just “speed”. “Average” needs 2 or more legs.</p>`,
+  `<p class="line">${W(`${SAV} =`)} ${W(`(${D(1)} + ${D(2)}) ÷ (${T(1)} + ${T(2)})`)}</p>
+   <p class="hint">All the distance ÷ all the time.</p>`,
+  `<p class="line">${W(`${SAV} =`)} ${W(`(${N(6)} + ${N(2)}) ÷ (${N(3)} + ${N(1)})`)} ${W(`= ${N(8)} ÷ ${N(4)} = ${N(2)} ${MS}`)}</p>
+   <p class="hint">No direction: speed uses distance.</p>`,
+  `<p class="line">Now add direction: ${DX(1)} = +6 m, ${DX(2)} = −2 m</p>
+   <p class="hint">East is positive, like on page 2.</p>`,
+  `<p class="say">With direction: <span class="chip">average velocity</span> ${VAV}</p>
+   <p class="hint">Velocity uses displacement ${DX()}, so it has a direction.</p>`,
+  `<p class="line">${W(`${VAV} =`)} ${W(`(${DX(1)} + ${DX(2)}) ÷ (${T(1)} + ${T(2)})`)}</p>
+   <p class="hint">All the displacement ÷ all the time.</p>`,
+  `<p class="line">${W(`${VAV} =`)} ${W(`(${N(6)} + (${N('−2')})) ÷ (${N(3)} + ${N(1)})`)} ${W(`= ${N(4)} ÷ ${N(4)} = ${N(1)} ${MS} East`)}</p>
+   <p class="hint">Positive, so East.</p>`,
+  `<div class="cmp">
+     <div><h3>Speed</h3><p>uses distance ${D()}</p><p>no direction</p><p class="ex">${SAV} = ${N(2)} ${MS}</p></div>
+     <div><h3>Velocity</h3><p>uses displacement ${DX()}</p><p>has a direction</p><p class="ex">${VAV} = ${N(1)} ${MS} East</p></div>
+   </div>`,
+  `<p class="say">One leg only? No “average”.</p>
+   <p class="hint">Speed: ${SP} = ${D()} ÷ ${T()} &nbsp;·&nbsp; Velocity: ${V} = ${DX()} ÷ ${T()}</p>`,
+  `<p class="ask">8 m East in 4 s, then 4 m West in 4 s. Find ${SAV} and ${VAV}.</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line sm">${W(`${SAV} =`)} ${W(`(${N(8)} + ${N(4)}) ÷ (${N(4)} + ${N(4)})`)} ${W(`= ${N(12)} ÷ ${N(8)} = ${N('1.5')} ${MS}`)}</p>
+   <p class="line sm">${W(`${VAV} =`)} ${W(`(${N(8)} + (${N('−4')})) ÷ (${N(4)} + ${N(4)})`)} ${W(`= ${N(4)} ÷ ${N(8)} = ${N('0.5')} ${MS} East`)}</p>`
+];
+
+/* pages 5–7: x–t graph on top, the walk underneath. Graph: t 0–8 s across, x 0–6 m up. Walk: 2 m/s, real time */
+const GX = t => 200 + 150 * t, GY = x => 660 - 75 * x, WX = m => 250 + 200 * m, GROUND = 1020;
+const tq = (s, n, u) => `<tspan class="c-sym">${s}</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">${n}</tspan><tspan class="c-unit"> ${u}</tspan>`;
+const fmt = v => (v < 0 ? '−' : '') + Math.abs(v);
+function stext(parent, x, y, html, cls, anchor){
+  const t = el('text', { class: cls, x, y }, parent);
+  if (anchor) t.style.textAnchor = anchor;
+  t.innerHTML = html; return t;
+}
+function buildXT(svg, legs){
+  const id = svg.id;
+  const defs = el('defs', {}, svg), mk = el('marker', { id: id + 'ah', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#000000' }, mk);
+  const grid = el('g', { class: 'ggrid' }, svg);
+  for (let t = 1; t <= 8; t++) el('line', { x1: GX(t), x2: GX(t), y1: GY(0), y2: GY(6) }, grid);
+  for (let x = 1; x <= 6; x++) el('line', { x1: GX(0), x2: GX(8), y1: GY(x), y2: GY(x) }, grid);
+  const axes = el('g', { class: 'gaxes' }, svg);
+  el('line', { x1: GX(0), y1: GY(0), x2: GX(8.5), y2: GY(0), 'marker-end': `url(#${id}ah)` }, axes);
+  el('line', { x1: GX(0), y1: GY(0), x2: GX(0), y2: GY(6.6), 'marker-end': `url(#${id}ah)` }, axes);
+  for (let t = 0; t <= 8; t++) el('text', { class: 'gnum', x: GX(t), y: GY(0) + 46 }, axes).textContent = t;
+  for (let x = 1; x <= 6; x++) { const n = el('text', { class: 'gnum', x: GX(0) - 22, y: GY(x) + 13 }, axes); n.style.textAnchor = 'end'; n.textContent = x; }
+  stext(axes, GX(0) + 22, GY(6.6) + 14, '<tspan class="c-sym" font-style="italic">x</tspan><tspan class="c-ink"> (m)</tspan>', 'gax', 'start');
+  stext(axes, GX(8.5), GY(0) - 28, '<tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> (s)</tspan>', 'gax', 'end');
+
+  let t0 = 0;
+  const info = legs.map(L => { const o = { ...L, t0, t1: t0 + L.t }; t0 += L.t; return o; });
+  const segs = info.map(L => el('line', { class: 'gseg ' + (L.x1 > L.x0 ? 'up' : L.x1 < L.x0 ? 'down' : 'flat'),
+    x1: GX(L.t0), y1: GY(L.x0), x2: GX(L.t0), y2: GY(L.x0) }, svg));
+
+  /* slope triangle per leg: run Δt across, rise Δx up or down */
+  const tris = info.map(L => {
+    const g = el('g', { class: 'tri fade off' }, svg), a = GX(L.t0), b = GX(L.t1), y0 = GY(L.x0), y1 = GY(L.x1);
+    const dt = tq('Δt', L.t, 's'), dx = tq('Δx', fmt(L.x1 - L.x0), 'm');
+    if (L.x1 === L.x0){
+      stext(g, (a + b) / 2, y0 - 52, dt, 'lab');
+      stext(g, (a + b) / 2, y0 + 52, dx, 'lab');
+    } else {
+      el('line', { class: 'run', x1: a, y1: y0, x2: b, y2: y0 }, g);
+      el('line', { class: 'run', x1: b, y1: y0, x2: b, y2: y1 }, g);
+      stext(g, L.x1 > L.x0 ? a + .62 * (b - a) : (a + b) / 2, y0 + (L.x1 > L.x0 ? -42 : -46), dt, 'lab');
+      stext(g, b + 22, (y0 + y1) / 2, dx, 'lab', 'start');
+    }
+    return g;
+  });
+
+  /* labelled points (t, x) at the start and at the end of each leg */
+  const pts = [{ t: 0, x: info[0].x0 }, ...info.map(L => ({ t: L.t1, x: L.x1 }))];
+  const verts = pts.map(p => {
+    const g = el('g', { class: 'vert fade off' }, svg);
+    el('circle', { cx: GX(p.t), cy: GY(p.x), r: 13 }, g);
+    stext(g, GX(p.t) + 26, GY(p.x) - (p.x === 0 ? 40 : 0), `<tspan class="c-ink">(</tspan><tspan class="c-num">${p.t}</tspan><tspan class="c-unit"> s</tspan><tspan class="c-ink">, </tspan><tspan class="c-num">${p.x}</tspan><tspan class="c-unit"> m</tspan><tspan class="c-ink">)</tspan>`, 'lab', 'start');
+    return g;
+  });
+
+  const dot = el('circle', { class: 'gdot', r: 15, cx: GX(0), cy: GY(info[0].x0) }, svg);
+  const ro = el('g', { class: 'readout' }, svg);
+  el('rect', { x: 1000, y: 14, width: 580, height: 80, rx: 16 }, ro);
+  stext(ro, 1290, 55, '<tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">0.0</tspan><tspan class="c-unit"> s</tspan><tspan class="c-ink">     </tspan><tspan class="c-sym" font-style="italic">x</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">0.0</tspan><tspan class="c-unit"> m</tspan>', 'rdt');
+  const nums = ro.querySelectorAll('.c-num');
+
+  /* the walk track */
+  const ruler = el('g', {}, svg); buildRuler(ruler, 250, 6, GROUND);
+  el('line', { class: 'ground', x1: 100, y1: GROUND, x2: 1540, y2: GROUND }, svg);
+  const trails = info.map(L => L.x1 === L.x0 ? null :
+    el('line', { class: 'trail' + (L.x1 < L.x0 ? ' back' : ''), x1: WX(L.x0), x2: WX(L.x0), y1: L.x1 < L.x0 ? GROUND - 18 : GROUND, y2: L.x1 < L.x0 ? GROUND - 18 : GROUND }, svg));
+  return { svg, info, axes, segs, tris, verts, dot, nums, trails, total: t0 };
+}
+function xtRender(G, spec){
+  return s => {
+    const v = spec[s] || {};
+    G.axes.classList.toggle('hl', !!v.axes);
+    G.segs.forEach((g, i) => { g.classList.toggle('focus', v.f === i); g.classList.toggle('dim', v.f !== undefined && v.f !== i); });
+    G.tris.forEach((g, i) => g.classList.toggle('off', v.tri !== i));
+    G.verts.forEach((g, i) => g.classList.toggle('off', !(v.pts || []).includes(i)));
+    G.svg.classList.toggle('faint', !!v.faint);
+  };
+}
+function makeXTPage(n, legs, spec, titles, caps){
+  const svg = $('scene' + n), G = buildXT(svg, legs), pose = makeWalker(svg, GROUND);
+  let lastDir = 1;
+  function draw(T, live){
+    let travel = 0, cur = null;
+    G.info.forEach((L, i) => {
+      const f = Math.max(0, Math.min(1, (T - L.t0) / L.t)), xm = L.x0 + (L.x1 - L.x0) * f;
+      G.segs[i].setAttribute('x2', GX(L.t0 + L.t * f)); G.segs[i].setAttribute('y2', GY(xm));
+      G.segs[i].style.visibility = f > 0 ? 'visible' : 'hidden';
+      if (G.trails[i]) G.trails[i].setAttribute('x2', WX(xm));
+      travel += Math.abs(L.x1 - L.x0) * f;
+      if (!cur && (T < L.t1 || i === G.info.length - 1)) cur = { L, xm, f };
+    });
+    const moves = cur.L.x1 !== cur.L.x0;
+    const dir = moves ? Math.sign(cur.L.x1 - cur.L.x0) : lastDir;
+    if (live && dir !== lastDir) sfx.turn();
+    lastDir = dir;
+    pose(WX(cur.xm), travel * 200, moves && cur.f > 0 && cur.f < 1 ? 1 : 0, dir);
+    if (live) footfall(travel * 200);
+    G.dot.setAttribute('cx', GX(Math.min(T, G.total))); G.dot.setAttribute('cy', GY(cur.xm));
+    G.nums[0].textContent = Math.min(T, G.total).toFixed(1); G.nums[1].textContent = cur.xm.toFixed(1);
+  }
+  const reset = () => { walkToken++; footN = 0; lastDir = 1; draw(0, false); };
+  const end = () => { walkToken++; draw(G.total, false); };
+  const walk = () => { reset(); if (reduce) return end(); animate(G.total * 1000, k => draw(k * G.total, true)); };
+  return { titles, scene: 'scene' + n, walkMs: G.total * 1000, caps, render: xtRender(G, spec), reset, walk, end };
+}
+
+const X = sym('x'), DT = n => sym('Δt', n), VN = n => sym('V', n);
+const caps5 = [
+  `<p class="say">He walks ${N(6)} ${U} East in ${N(3)} ${S}.</p>
+   <p class="hint">Watch the dot draw the graph as he walks.</p>`,
+  `<p class="ask">What does the graph show?</p>
+   <p class="hint">Each point is where he is, at that time.</p>`,
+  `<p class="say">This is an <span class="chip">${X}–${T()} graph</span></p>
+   <p class="hint">Position ${X} goes up, time ${T()} goes across. ${X} in m, ${T()} in s.</p>`,
+  `<p class="line">${W(`At ${T()} = ${N(0)} ${S}, ${X} = ${N(0)} ${U}`)}${SEP}${W(`At ${T()} = ${N(3)} ${S}, ${X} = ${N(6)} ${U}`)}</p>
+   <p class="hint">Read across for ${T()}, up for ${X}.</p>`,
+  `<p class="say">Shape: a straight line going <b>up</b>.</p>
+   <p class="hint">${X} gets bigger → he moves East, the positive direction.</p>`,
+  `<p class="line">Slope = ${DX()} ÷ ${DT()}</p>
+   <p class="hint">${DX()}: how far up · ${DT()}: how far across.</p>`,
+  `<p class="line">${W(`Slope = ${N(6)} ÷ ${N(3)}`)} ${W(`= ${N(2)} ${MS}`)}</p>
+   <p class="hint">${DX()} = 6 m, ${DT()} = 3 s</p>`,
+  `<p class="say">The slope is the <span class="chip">velocity</span></p>
+   <p class="hint">${V} = ${DX()} ÷ ${DT()} = <b>2 m/s East</b>. Line going up → East (+).</p>`,
+  `<p class="ask">A line goes from ${X} = 0 m to ${X} = 6 m in 2 s. What is ${V}?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${V} = ${N(6)} ÷ ${N(2)}`)} ${W(`= ${N(3)} ${MS} East`)}</p>
+   <p class="hint">Steeper line → bigger slope → faster.</p>`
+];
+const caps6 = [
+  `<p class="line">He walks ${N(6)} ${U} East in ${N(3)} ${S}, then ${N(2)} ${U} West in ${N(1)} ${S}.</p>
+   <p class="hint">Watch the graph when he turns.</p>`,
+  `<p class="ask">How does the graph show the turn?</p>
+   <p class="hint">Look where the line changes.</p>`,
+  `<p class="say">Two legs → two straight lines</p>
+   <p class="hint">Leg 1: 0 s to 3 s · Leg 2: 3 s to 4 s</p>`,
+  `<p class="say">Leg 1: the line goes <b>up</b>.</p>
+   <p class="hint">${X} gets bigger → moving East (+).</p>`,
+  `<p class="line">${W(`${VN(1)} = ${DX(1)} ÷ ${DT(1)}`)} ${W(`= ${N(6)} ÷ ${N(3)} = ${N('+2')} ${MS}`)}</p>
+   <p class="hint">Positive slope → East.</p>`,
+  `<p class="say">Leg 2: the line goes <b>down</b>.</p>
+   <p class="hint">${X} gets smaller → moving West (−).</p>`,
+  `<p class="line">${W(`${VN(2)} = ${DX(2)} ÷ ${DT(2)}`)} ${W(`= (${N('−2')}) ÷ ${N(1)} = ${N('−2')} ${MS}`)}</p>
+   <p class="hint">Negative slope → West.</p>`,
+  `<p class="say">The top of the graph is where he turns.</p>
+   <p class="hint">At ${T()} = 3 s he is farthest East: ${X} = 6 m.</p>`,
+  `<p class="line sm">${W(`${VAV} =`)} ${W(`(${DX(1)} + ${DX(2)}) ÷ (${DT(1)} + ${DT(2)})`)} ${W(`= (${N(6)} + (${N('−2')})) ÷ (${N(3)} + ${N(1)})`)} ${W(`= ${N(1)} ${MS} East`)}</p>
+   <p class="hint">Two legs → average velocity. The same answer as page 4, now from the graph.</p>`,
+  `<p class="ask">A line goes down from ${X} = 6 m to ${X} = 0 m in 2 s. What is ${V}?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${V} = (${N('−6')}) ÷ ${N(2)}`)} ${W(`= ${N('−3')} ${MS}`)}</p>
+   <p class="hint">The minus sign is the direction: <b>3 m/s West</b>.</p>`
+];
+const caps7 = [
+  `<p class="line">He walks ${N(6)} ${U} East in ${N(3)} ${S}, stops for ${N(2)} ${S}, then walks ${N(4)} ${U} West in ${N(2)} ${S}.</p>
+   <p class="hint">Watch the graph while he stands still.</p>`,
+  `<p class="ask">What does the graph show when he stops?</p>
+   <p class="hint">The clock keeps going. Does ${X} change?</p>`,
+  `<p class="say">Three legs → three straight lines</p>
+   <p class="hint">0 s to 3 s · 3 s to 5 s · 5 s to 7 s</p>`,
+  `<p class="say">Leg 1: the line goes <b>up</b>.</p>
+   <p class="hint">${X} gets bigger → moving East (+).</p>`,
+  `<p class="line">${W(`${VN(1)} = ${DX(1)} ÷ ${DT(1)}`)} ${W(`= ${N(6)} ÷ ${N(3)} = ${N('+2')} ${MS}`)}</p>
+   <p class="hint">Positive slope → East.</p>`,
+  `<p class="say">Leg 2: the line is <b>flat</b>.</p>
+   <p class="hint">Time goes on, but ${X} stays at 6 m → he is at rest.</p>`,
+  `<p class="line">${W(`${VN(2)} = ${DX(2)} ÷ ${DT(2)}`)} ${W(`= ${N(0)} ÷ ${N(2)} = ${N(0)} ${MS}`)}</p>
+   <p class="hint">Flat line → zero slope → at rest.</p>`,
+  `<p class="say">Leg 3: the line goes <b>down</b>.</p>
+   <p class="hint">${X} gets smaller → moving West (−).</p>`,
+  `<p class="line">${W(`${VN(3)} = ${DX(3)} ÷ ${DT(3)}`)} ${W(`= (${N('−4')}) ÷ ${N(2)} = ${N('−2')} ${MS}`)}</p>
+   <p class="hint">Negative slope → <b>2 m/s West</b>.</p>`,
+  `<div class="cmp three">
+     <div><h3>Up</h3><p>moving East (+)</p><p class="ex">${V} &gt; 0</p></div>
+     <div><h3>Flat</h3><p>at rest</p><p class="ex">${V} = 0</p></div>
+     <div><h3>Down</h3><p>moving West (−)</p><p class="ex">${V} &lt; 0</p></div>
+   </div>`,
+  `<p class="ask">A flat line at ${X} = 4 m, from ${T()} = 2 s to ${T()} = 6 s. What is ${V}?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${V} = ${N(0)} ÷ ${N(4)}`)} ${W(`= ${N(0)} ${MS}`)}</p>
+   <p class="hint">He is at rest at ${X} = 4 m.</p>`
+];
+
+/* page 8: V–t graph on top, he speeds up underneath. Graph: t 0–5 s across, V 0–3 m/s up. From rest, a = 0.5 m/s² for 4 s */
+const VGX = t => 200 + 240 * t, VGY = v => 660 - 160 * v;
+function makeVTPage(n, acc, dur, spec, titles, caps){
+  const svg = $('scene' + n), id = svg.id, vEnd = acc * dur;
+  const defs = el('defs', {}, svg), mk = el('marker', { id: id + 'ah', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#000000' }, mk);
+  const grid = el('g', { class: 'ggrid' }, svg);
+  for (let t = 1; t <= 5; t++) el('line', { x1: VGX(t), x2: VGX(t), y1: VGY(0), y2: VGY(3) }, grid);
+  for (let v = .5; v <= 3; v += .5) el('line', { x1: VGX(0), x2: VGX(5), y1: VGY(v), y2: VGY(v) }, grid);
+  const area = el('polygon', { class: 'varea fade off', points: `${VGX(0)},${VGY(0)} ${VGX(dur)},${VGY(vEnd)} ${VGX(dur)},${VGY(0)}` }, svg);
+  const axes = el('g', { class: 'gaxes' }, svg);
+  el('line', { x1: VGX(0), y1: VGY(0), x2: VGX(5.4), y2: VGY(0), 'marker-end': `url(#${id}ah)` }, axes);
+  el('line', { x1: VGX(0), y1: VGY(0), x2: VGX(0), y2: VGY(3.3), 'marker-end': `url(#${id}ah)` }, axes);
+  for (let t = 0; t <= 5; t++) el('text', { class: 'gnum', x: VGX(t), y: VGY(0) + 46 }, axes).textContent = t;
+  for (let v = .5; v <= 3; v += .5) { const k = el('text', { class: 'gnum', x: VGX(0) - 22, y: VGY(v) + 13 }, axes); k.style.textAnchor = 'end'; k.textContent = v; }
+  stext(axes, VGX(0) + 22, VGY(3.3) + 14, '<tspan class="c-sym" font-style="italic">V</tspan><tspan class="c-ink"> (m/s)</tspan>', 'gax', 'start');
+  stext(axes, VGX(5.4), VGY(0) - 28, '<tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> (s)</tspan>', 'gax', 'end');
+  const seg = el('line', { class: 'gseg up', x1: VGX(0), y1: VGY(0), x2: VGX(0), y2: VGY(0) }, svg);
+
+  /* slope triangle: run Δt along the axis, rise ΔV up */
+  const tri = el('g', { class: 'tri fade off' }, svg);
+  el('line', { class: 'run', x1: VGX(dur), y1: VGY(0), x2: VGX(dur), y2: VGY(vEnd) }, tri);
+  stext(tri, VGX(dur * .62), VGY(0) - 42, tq('Δt', dur, 's'), 'lab');
+  stext(tri, VGX(dur) + 22, (VGY(0) + VGY(vEnd)) / 2, tq('ΔV', vEnd, 'm/s'), 'lab', 'start');
+  const areaLab = el('g', { class: 'fade off' }, svg);
+  stext(areaLab, VGX(dur * .66), VGY(vEnd * .3), '<tspan class="c-ink">area = </tspan><tspan class="c-sym">Δx</tspan>', 'lab');
+
+  const verts = [{ t: 0, v: 0 }, { t: dur, v: vEnd }].map(p => {
+    const g = el('g', { class: 'vert fade off' }, svg);
+    el('circle', { cx: VGX(p.t), cy: VGY(p.v), r: 13 }, g);
+    stext(g, VGX(p.t) + 26, VGY(p.v) - (p.v === 0 ? 40 : 30), `<tspan class="c-ink">(</tspan><tspan class="c-num">${p.t}</tspan><tspan class="c-unit"> s</tspan><tspan class="c-ink">, </tspan><tspan class="c-num">${p.v}</tspan><tspan class="c-unit"> m/s</tspan><tspan class="c-ink">)</tspan>`, 'lab', 'start');
+    return g;
+  });
+
+  const dot = el('circle', { class: 'gdot', r: 15, cx: VGX(0), cy: VGY(0) }, svg);
+  const ro = el('g', { class: 'readout' }, svg);
+  el('rect', { x: 960, y: 14, width: 620, height: 80, rx: 16 }, ro);
+  stext(ro, 1270, 55, '<tspan class="c-sym" font-style="italic">t</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">0.0</tspan><tspan class="c-unit"> s</tspan><tspan class="c-ink">     </tspan><tspan class="c-sym" font-style="italic">V</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">0.0</tspan><tspan class="c-unit"> m/s</tspan>', 'rdt');
+  const nums = ro.querySelectorAll('.c-num');
+
+  const ruler = el('g', {}, svg); buildRuler(ruler, 250, 6, GROUND);
+  el('line', { class: 'ground', x1: 100, y1: GROUND, x2: 1540, y2: GROUND }, svg);
+  const trail = el('line', { class: 'trail', x1: WX(0), x2: WX(0), y1: GROUND, y2: GROUND }, svg);
+  const pose = makeWalker(svg, GROUND);
+
+  function draw(T, live){
+    const tt = Math.min(T, dur), v = acc * tt, xm = .5 * acc * tt * tt;
+    seg.setAttribute('x2', VGX(tt)); seg.setAttribute('y2', VGY(v));
+    seg.style.visibility = tt > 0 ? 'visible' : 'hidden';
+    trail.setAttribute('x2', WX(xm));
+    pose(WX(xm), xm * 200, tt > 0 && tt < dur ? 1 : 0, 1);
+    if (live) footfall(xm * 200);
+    dot.setAttribute('cx', VGX(tt)); dot.setAttribute('cy', VGY(v));
+    nums[0].textContent = tt.toFixed(1); nums[1].textContent = v.toFixed(1);
+  }
+  const render = s => {
+    const k = spec[s] || {};
+    axes.classList.toggle('hl', !!k.axes);
+    seg.classList.toggle('focus', !!k.f);
+    tri.classList.toggle('off', !k.tri);
+    area.classList.toggle('off', !k.area); areaLab.classList.toggle('off', !k.area);
+    verts.forEach((g, i) => g.classList.toggle('off', !(k.pts || []).includes(i)));
+    svg.classList.toggle('faint', !!k.faint);
+  };
+  const reset = () => { walkToken++; footN = 0; draw(0, false); };
+  const end = () => { walkToken++; draw(dur, false); };
+  const walk = () => { reset(); if (reduce) return end(); animate(dur * 1000, k => draw(k * dur, true)); };
+  return { titles, scene: 'scene' + n, walkMs: dur * 1000, caps, render, reset, walk, end };
+}
+
+const A = sym('a'), VI = sym('V', 'i'), VF = sym('V', 'f'), DV = sym('ΔV'), MS2 = '<span class="unit nowrap">m/s²</span>';
+const caps8 = [
+  `<p class="say">He starts at rest, then speeds up East for ${N(4)} ${S}.</p>
+   <p class="hint">Watch the dot: this graph shows his velocity.</p>`,
+  `<p class="ask">What does the graph show this time?</p>
+   <p class="hint">Look at the label going up.</p>`,
+  `<p class="say">This is a <span class="chip">${V}–${T()} graph</span></p>
+   <p class="hint">Velocity ${V} goes up, time ${T()} goes across. ${V} in m/s, ${T()} in s.</p>`,
+  `<p class="line">${W(`At ${T()} = ${N(0)} ${S}, ${VI} = ${N(0)} ${MS}`)}${SEP}${W(`At ${T()} = ${N(4)} ${S}, ${VF} = ${N(2)} ${MS}`)}</p>
+   <p class="hint">${VI}: velocity at the start (at rest) · ${VF}: velocity at the end.</p>`,
+  `<p class="say">Each second, his velocity grows by ${N('0.5')} ${MS}</p>
+   <p class="hint">1 s → 0.5 m/s &nbsp;·&nbsp; 2 s → 1 m/s &nbsp;·&nbsp; 4 s → 2 m/s</p>`,
+  `<p class="say">This is called <span class="chip">acceleration</span></p>
+   <p class="hint">Acceleration: how much the velocity changes in each second.</p>`,
+  `<p class="say">We write acceleration as ${A}</p>
+   <p class="hint">${A} is a symbol, like ${D()}, ${T()}, ${SP} and ${V}.</p>`,
+  `<p class="line">${W(`${A} = ${DV} ÷ ${DT()}`)} ${W(`= (${VF} − ${VI}) ÷ ${DT()}`)}</p>
+   <p class="hint">Change in velocity ÷ time. On the graph, this is the slope.</p>`,
+  `<p class="line">${W(`${A} = (${N(2)} − ${N(0)}) ÷ ${N(4)}`)} ${W(`= ${N('0.5')} ${MS2}`)}</p>
+   <p class="hint">${DV} = 2 m/s, ${DT()} = 4 s</p>`,
+  `<p class="say">The unit is ${MS2}</p>
+   <p class="hint">Read it “<b>meters per second squared</b>”: 0.5 m/s more, every second.</p>`,
+  `<p class="say">The <span class="chip">area</span> under a ${V}–${T()} graph is the displacement ${DX()}</p>
+   <p class="hint">Here the area is a triangle: base ${DT()}, height ${VF}.</p>`,
+  `<p class="line">${W(`${DX()} = ½ × ${N(4)} × ${N(2)}`)} ${W(`= ${N(4)} ${U} East`)}</p>
+   <p class="hint">Check the ruler: he walked 4 m.</p>`,
+  `<p class="ask">A car goes from rest to ${N(6)} ${MS} in ${N(4)} ${S}. What is ${A}?</p>
+   <p class="hint">Think, then tap.</p>`,
+  `<p class="line">${W(`${A} = (${N(6)} − ${N(0)}) ÷ ${N(4)}`)} ${W(`= ${N('1.5')} ${MS2}`)}</p>
+   <p class="hint">Steeper ${V}–${T()} line → bigger acceleration.</p>`
+];
+
+/* white plate behind each arrow label, so the arrow line does not show through the gaps between words */
+function plateLabels(svg){
+  svg.querySelectorAll('.lab-bg').forEach(r => r.remove());
+  svg.querySelectorAll('.lab').forEach(t => {
+    const b = t.getBBox(); if (!b.width) return;
+    t.parentNode.insertBefore(el('rect', { class: 'lab-bg', x: b.x - 12, y: b.y - 2, width: b.width + 24, height: b.height + 4, rx: 8 }), t);
+  });
+}
+
+const off = (id, hide) => $(id).classList.toggle('off', hide);
+const labels1 = [
+  '', '<tspan class="c-q">?</tspan>',
+  '<tspan class="c-sym" font-style="italic">d</tspan>', '<tspan class="c-sym" font-style="italic">d</tspan>',
+  '<tspan class="c-sym" font-style="italic">d</tspan><tspan class="c-ink"> = </tspan><tspan class="c-num">6</tspan><tspan class="c-unit"> m</tspan>'
+];
+function render1(s){
+  off('ruler1', s < 1); off('dim', s < 1); off('oneM', s !== 3);
+  $('dimLabel').innerHTML = labels1[s];
+}
+function render2(s){
+  off('ruler2', s < 1);
+  off('dbars', s !== 2 && s !== 3);
+  off('dx', s < 4);
+  $('dx').classList.toggle('faint', s >= 14);
+  const focus = s === 8 ? 'dx1' : s === 9 ? 'dx2' : s === 12 ? 'dxT' : null;
+  ['dxT', 'dx1', 'dx2'].forEach(id => $(id).classList.toggle('dim', !!focus && id !== focus));
+  $('compass').classList.toggle('hl', s >= 7 && s <= 9);
+}
+function render3(s){
+  off('ruler3', s < 1); off('dim3', s < 2); off('secs3', s !== 4 && s !== 5);
+  $('clock3').classList.toggle('hl', s === 3);
+  $('scene3').classList.toggle('faint', s >= 10);
+}
+function render4(s){
+  off('ruler4', s < 1);
+  off('dbars4', s < 2 || s > 5);
+  off('dx4', s < 6);
+  $('clock4').classList.toggle('hl', s === 2);
+  $('compass4').classList.toggle('hl', s === 6);
+  $('scene4').classList.toggle('faint', s >= 12);
+}
+
+/* each page: header title per step (it follows the topic and only changes when the topic does) */
+const pages = [
+  { titles: ['Distance', 'Distance', 'Distance: the symbol d', 'Distance: the unit m', 'Distance: d = 6 m'],
+    scene: 'scene1', walkMs: 4000, caps: caps1, render: render1, reset: reset1, walk: walk1, end: end1 },
+  { titles: ['Distance of a two-leg trip', 'Distance of a two-leg trip', 'Distance of a two-leg trip', 'Distance of a two-leg trip',
+             'Displacement', 'Displacement', 'Displacement', 'Displacement: positive direction',
+             'Displacement: the sign', 'Displacement: the sign', 'Displacement: magnitude', 'Displacement: magnitude', 'Displacement: direction',
+             'Distance and Displacement', 'Check: magnitude', 'Check: magnitude'],
+    scene: 'scene2', walkMs: 5470, caps: caps2, render: render2, reset: reset2, walk: walk2, end: end2 },
+  { titles: ['Speed', 'Speed', 'Speed: how far and how long', 'Speed: how far and how long', 'Speed: how far each second',
+             'Speed', 'Speed: the symbol S', 'Speed: S = d ÷ t', 'Speed: S = d ÷ t', 'Speed: the unit m/s', 'Check: speed', 'Check: speed'],
+    scene: 'scene3', walkMs: 3000, caps: caps3, render: render3, reset: reset3, walk: walk3, end: end3 },
+  { titles: ['A two-leg trip', 'A two-leg trip', 'A two-leg trip', 'Average speed', 'Average speed', 'Average speed',
+             'Average velocity', 'Average velocity', 'Average velocity', 'Average velocity', 'Speed and Velocity',
+             'One leg: no “average”', 'Check: average speed and velocity', 'Check: average speed and velocity'],
+    scene: 'scene4', walkMs: 4000, caps: caps4, render: render4, reset: reset4, walk: walk4, end: end4 },
+  makeXTPage(5, [{ x0: 0, x1: 6, t: 3 }],
+    [{}, {}, { axes: 1 }, { pts: [0, 1] }, { f: 0 }, { f: 0, tri: 0 }, { f: 0, tri: 0 }, { f: 0, tri: 0 }, { faint: 1 }, { faint: 1 }],
+    ['x–t graph: one way', 'x–t graph: one way', 'x–t graph: the axes', 'x–t graph: reading points', 'x–t graph: the shape',
+     'x–t graph: the slope', 'x–t graph: the slope', 'Slope = velocity', 'Check: slope', 'Check: slope'], caps5),
+  makeXTPage(6, [{ x0: 0, x1: 6, t: 3 }, { x0: 6, x1: 4, t: 1 }],
+    [{}, {}, { pts: [1] }, { f: 0 }, { f: 0, tri: 0 }, { f: 1 }, { f: 1, tri: 1 }, { pts: [1] }, {}, { faint: 1 }, { faint: 1 }],
+    ['x–t graph: there and back', 'x–t graph: there and back', 'x–t graph: two legs', 'Leg 1: the shape', 'Leg 1: the slope',
+     'Leg 2: the shape', 'Leg 2: the slope', 'x–t graph: the turn', 'Average velocity from the graph', 'Check: slope', 'Check: slope'], caps6),
+  makeXTPage(7, [{ x0: 0, x1: 6, t: 3 }, { x0: 6, x1: 6, t: 2 }, { x0: 6, x1: 2, t: 2 }],
+    [{}, {}, { pts: [1, 2] }, { f: 0 }, { f: 0, tri: 0 }, { f: 1 }, { f: 1, tri: 1 }, { f: 2 }, { f: 2, tri: 2 }, {}, { faint: 1 }, { faint: 1 }],
+    ['x–t graph: a stop', 'x–t graph: a stop', 'x–t graph: three legs', 'Leg 1: the shape', 'Leg 1: the slope', 'Leg 2: the shape',
+     'Leg 2: the slope', 'Leg 3: the shape', 'Leg 3: the slope', 'Up, flat, down', 'Check: flat line', 'Check: flat line'], caps7),
+  makeVTPage(8, .5, 4,
+    [{}, { axes: 1 }, { axes: 1 }, { pts: [0, 1] }, { f: 1 }, { f: 1 }, {}, { f: 1, tri: 1 }, { f: 1, tri: 1 }, {}, { area: 1 }, { area: 1 }, { faint: 1 }, { faint: 1 }],
+    ['Speeding up', 'V–t graph', 'V–t graph: the axes', 'V–t graph: reading points', 'Acceleration: change each second',
+     'Acceleration', 'Acceleration: the symbol a', 'Acceleration: slope = ΔV ÷ Δt', 'Acceleration: a = 0.5 m/s²', 'Acceleration: the unit m/s²',
+     'Area under a V–t graph', 'Area = displacement', 'Check: acceleration', 'Check: acceleration'], caps8)
+];
+
+/* navigation */
+let page = -1, step = 0, firstWalk = null;
+const tabs = [...document.querySelectorAll('.tab')];
+function cue(html, s, last){
+  if (s === 0) return;                                // the walk makes its own footsteps
+  if (last) sfx.done();
+  else if (html.includes('class="ask"')) sfx.ask();
+  else if (/class="(line|eq|cmp)/.test(html)) sfx.reveal();
+  else sfx.next();
+}
+function go(p, s){
+  const P = pages[p];
+  if (p !== page){
+    page = p;
+    pages.forEach((q, i) => $(q.scene).toggleAttribute('hidden', i !== p));   // SVG has no .hidden property
+    plateLabels($(P.scene));
+    tabs.forEach((t, i) => t.setAttribute('aria-current', i === p ? 'true' : 'false'));
+    const dots = $('dots'); dots.innerHTML = '';
+    P.caps.forEach(() => { const d = document.createElement('span'); d.className = 'dot'; dots.appendChild(d); });
+  }
+  step = s;
+  const title = $('title');
+  if (title.textContent !== P.titles[s]){
+    title.textContent = P.titles[s];
+    title.classList.remove('swap'); void title.offsetWidth; title.classList.add('swap');
+  }
+  clearTimeout(firstWalk);
+  if (s === 0){ P.reset(); firstWalk = setTimeout(P.walk, 600); } else P.end();
+  P.render(s);
+  const cap = $('cap');
+  cap.classList.remove('enter'); void cap.offsetWidth;
+  cap.innerHTML = P.caps[s]; cap.classList.add('enter'); cap.scrollTop = 0;
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= s));
+  const last = s === P.caps.length - 1;
+  cue(P.caps[s], s, last);
+  $('back').disabled = p === 0 && s === 0;
+  $('next').disabled = last && p === pages.length - 1;
+  $('next').textContent = last && p < pages.length - 1 ? `Page ${p + 2} ▶` : 'Next ▶';
+}
+function next(){
+  if (step < pages[page].caps.length - 1) go(page, step + 1);
+  else if (page < pages.length - 1) go(page + 1, 0);
+}
+function back(){
+  if (step > 0) go(page, step - 1);
+  else if (page > 0) go(page - 1, pages[page - 1].caps.length - 1);
+}
+$('next').onclick = next;
+$('back').onclick = back;
+$('replay').onclick = () => { clearTimeout(firstWalk); pages[page].walk(); };
+tabs.forEach((t, i) => t.onclick = () => go(i, 0));
+$('sound').onclick = () => {
+  soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  if (soundOn) sfx.next();
+};
+
+const full = $('full');
+if (!document.fullscreenEnabled) full.hidden = true;
+full.onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen().catch(() => { full.hidden = true; });
+};
+
+/* the first tap or key also switches the sound on (browsers block sound before that) */
+addEventListener('pointerdown', unlockAudio, true);
+addEventListener('keydown', unlockAudio, true);
+
+/* tap the scene or the caption = next; swipe left = next, swipe right = back */
+let swiped = false, tx = null, ty = null;
+['stage', 'cap'].forEach(id => $(id).addEventListener('click', () => { if (!swiped) next(); }));
+const app = $('app');
+app.addEventListener('touchstart', e => {
+  if (e.target.closest('.hdr, .bar')) { tx = null; return; }
+  const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY;
+}, { passive: true });
+app.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)){
+    swiped = true; dx < 0 ? next() : back(); setTimeout(() => { swiped = false; }, 450);
+  }
+}, { passive: true });
+
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button') && e.key === ' ') return;   // Space on a focused button clicks it
+  if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); back(); }
+  else if (e.key === 'r' || e.key === 'R') $('replay').click();
+  else if (e.key === 'f' || e.key === 'F') full.click();
+  else if (e.key === 'm' || e.key === 'M') $('sound').click();
+});
+
+/* labels change size between portrait and landscape, so re-fit their white plates */
+let fitT = null;
+addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => plateLabels($(pages[page].scene)), 150); });
+
+/* ── TikTok video mode ──────────────────────────────────────────────
+   #v1–#v8 plays one page by itself (preview); #r1–#r8 waits for make_tiktok.py, which drives a fake clock,
+   records 1080×1920 frames and asks renderAudio() for the matching sound track. */
+window.advanceAnims = dt => document.getAnimations().forEach(a => {
+  if (a.playState === 'running') a.pause();
+  a.currentTime = (a.currentTime || 0) + dt;
+});
+window.startVideo = async () => {
+  if (window.__started) return; window.__started = true;
+  const p = +VIDEO[2] - 1, P = pages[p], wait = ms => new Promise(r => setTimeout(r, ms));
+  $('vpart').textContent = `Part ${p + 1} of ${pages.length}`;
+  $('endpart').textContent = `Part ${p + 1} of ${pages.length}`;
+  VSTART = performance.now() / 1000;
+  for (let s = 0; s < P.caps.length; s++){
+    window.__step = s;
+    go(p, s);
+    $('cap').innerHTML = $('cap').innerHTML.replace('Think, then tap.', 'Pause and try!');
+    const c = P.caps[s];
+    await wait(s === 0 ? 600 + P.walkMs + 1400 : c.includes('class="ask"') ? 3500 : /class="(line|eq|cmp)/.test(c) ? 3800 : 3000);
+  }
+  document.body.classList.add('ended');
+  await wait(3000);
+  window.__videoDone = true;
+};
+window.renderAudio = async seconds => {
+  const rate = 44100, ctx = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
+  VLOG.forEach(e => {
+    const t = Math.max(0, e.t - VSTART), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = e.type; o.frequency.setValueAtTime(e.freq, t);
+    if (e.to) o.frequency.exponentialRampToValueAtTime(e.to, t + e.dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(e.vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + e.dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + e.dur + .03);
+  });
+  const d = (await ctx.startRendering()).getChannelData(0), n = d.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * 2.5)) * 32767, true);   // louder for phones
+  let s = ''; const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+  return btoa(s);
+};
+
+if (VIDEO){
+  document.body.classList.add('video');
+  if (VIDEO[1] === 'v') setTimeout(startVideo, 1200);
+} else {
+  const hash = location.hash.match(/^#p([1-8])$/);
+  go(hash ? hash[1] - 1 : 0, 0);
+}
+document.fonts && document.fonts.ready.then(() => { if (page >= 0) plateLabels($(pages[page].scene)); });
+</script>
+</body>
+</html>
