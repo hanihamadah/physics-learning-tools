@@ -634,8 +634,8 @@ body.teacher-mode .answer-hidden { display: none !important; }
             </div>
             <div class="mistake-item">
               <div class="mistake-label">Mistake 2</div>
-              Flipping the conversion fraction (e.g. multiplying by h/3600 instead of 3600s/h).
-              <div class="mistake-fix">Write out the unit you want to cancel on the bottom of the fraction.</div>
+              Flipping the conversion fraction (e.g. multiplying by 3600 s / 1 h instead of 1 h / 3600 s when converting km/h to m/s).
+              <div class="mistake-fix">Place the unit you want to cancel on the opposite side of the fraction. In km/h, h is on the bottom, so put h on the top.</div>
             </div>
             <div class="mistake-item draft">
               <div class="mistake-label">Mistake 3</div>
@@ -1186,7 +1186,7 @@ const WEEK_TEMPLATE_SYSTEM = {
     ],
     mistakes: [
       { mistake: "Counting leading zeros as sig figs", fix: "Start counting from the first non-zero digit" },
-      { mistake: "Flipping the conversion fraction", fix: "Write the unit you want to cancel on the bottom" }
+      { mistake: "Flipping the conversion fraction", fix: "Place the unit you want to cancel on the opposite side of the fraction" }
     ]
   },
   "week2": {
