@@ -5,959 +5,339 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PHY001 — Preparatory Physics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
 
 <style>
-/* ─── CSS VARIABLES ──────────────────────────────────────────── */
+/* Unslopped with github.com/heydamir/unslop by Damir Sokolovsky (CC BY 4.0) */
 :root {
-  --bg:          #f4f2ee;
-  --surface:     #fffefb;
-  --surface2:    #f0ede7;
-  --border:      #e2ddd4;
-  --text:        #2c2a27;
-  --text-muted:  #7a7670;
+  --bg:          #f7f6f4;
+  --surface:     #ffffff;
+  --surface2:    #f1f0ed;
+  --border:      #e4e2de;
+  --text:        #1d1c1a;
+  --text-2:      #504d48;
+  --text-muted:  #6b6861;
   --accent:      #2f5f8f;
-  --accent-soft: #e8f0f8;
-  --green:       #2d6a4f;
-  --green-bg:    #d8f3dc;
-  --red:         #9b2335;
-  --red-bg:      #fce4e7;
-  --yellow:      #7a5c00;
-  --yellow-bg:   #fff3cd;
-  --teacher:     #4a1f7c;
-  --teacher-bg:  #f0eaf9;
-  --teacher-border: #c9b8e8;
-  --radius:      10px;
-  --radius-lg:   16px;
-  --shadow:      0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04);
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.06), 0 0 0 1px var(--border);
+  --accent-soft: #eaf0f6;
+  --rule:        #9db7d0;
+  --green:       #22663f;
+  --green-bg:    #eef6f0;
+  --red:         #a32a35;
+  --red-bg:      #fbf0f0;
+  --yellow:      var(--text-2);
+  --yellow-bg:   var(--surface2);
+  --teacher:     var(--text);
+  --radius:      8px;
+  --radius-lg:   12px;
+  --ease:        150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --topbar:      56px;
 }
 
-/* ─── RESET & BASE ──────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: 'DM Sans', sans-serif;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 24px;
   color: var(--text);
   background: var(--bg);
   min-height: 100vh;
 }
 
-h1, h2, h3, h4 {
-  font-family: 'DM Serif Display', serif;
-  font-weight: 400;
-  line-height: 1.25;
-}
-
-code, .mono {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.88em;
-  background: var(--surface2);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-/* ─── TEACHER MODE ──────────────────────────────────────────── */
-body.teacher-mode .teacher-only    { display: block !important; }
-body.teacher-mode .student-only    { display: block !important; }
-body.teacher-mode .answer-reveal   { display: block !important; }
-body.teacher-mode .hint-block      { display: block !important; }
-body.teacher-mode .answer-hidden   { display: none !important; }
-
-body:not(.teacher-mode) .teacher-only   { display: none !important; }
-body:not(.teacher-mode) .answer-reveal  { display: none !important; }
-
-/* ─── TOP BAR ────────────────────────────────────────────────── */
-#topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.topbar-title {
-  font-family: 'DM Serif Display', serif;
-  font-size: 1.1rem;
-  color: var(--accent);
-  letter-spacing: 0.01em;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* Mode toggle */
-.mode-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 4px 4px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.2s;
-}
-
-.mode-toggle .pill {
-  background: var(--accent);
-  color: white;
-  padding: 4px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: background 0.2s;
-}
-
-body.teacher-mode .mode-toggle .pill {
-  background: var(--teacher);
-}
-
-body.teacher-mode .mode-toggle {
-  border-color: var(--teacher-border);
-  background: var(--teacher-bg);
-  color: var(--teacher);
-}
-
-/* ─── LAYOUT ─────────────────────────────────────────────────── */
-#layout {
-  display: flex;
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-/* Sidebar nav */
-#sidenav {
-  width: 200px;
-  flex-shrink: 0;
-  padding: 24px 0 24px 0;
-  position: sticky;
-  top: 53px;
-  height: calc(100vh - 53px);
-  overflow-y: auto;
-}
-
-#sidenav ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-#sidenav a {
-  display: block;
-  padding: 7px 14px;
-  border-radius: 8px;
-  text-decoration: none;
-  color: var(--text-muted);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition: all 0.15s;
-  border-left: 2px solid transparent;
-}
-
-#sidenav a:hover {
-  background: var(--surface2);
-  color: var(--text);
-  border-left-color: var(--border);
-}
-
-#sidenav a.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-left-color: var(--accent);
-}
-
-#sidenav .nav-section {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 14px 14px 6px;
-  opacity: 0.7;
-}
-
-/* Main content */
-#main {
-  flex: 1;
-  min-width: 0;
-  padding: 28px 0 60px 28px;
-}
-
-/* ─── CARDS ──────────────────────────────────────────────────── */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  margin-bottom: 20px;
-  overflow: hidden;
-}
-
-.card-header {
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s;
-  gap: 10px;
-}
-
-.card-header:hover { background: var(--surface2); }
-
-.card-header h2 {
-  font-size: 1.05rem;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.card-header h3 {
-  font-size: 0.95rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.icon-blue  { background: var(--accent-soft);   color: var(--accent); }
-.icon-green { background: var(--green-bg);       color: var(--green); }
-.icon-yellow{ background: var(--yellow-bg);      color: var(--yellow); }
-.icon-red   { background: var(--red-bg);         color: var(--red); }
-.icon-purple{ background: var(--teacher-bg);     color: var(--teacher); }
-
-.chevron {
-  font-size: 12px;
-  color: var(--text-muted);
-  transition: transform 0.2s;
-  margin-left: auto;
-}
-
-.card.open > .card-header .chevron,
-.subcard.open > .subcard-header .chevron {
-  transform: rotate(180deg);
-}
-
-.card-body {
-  display: none;
-  padding: 0 20px 20px;
-  border-top: 1px solid var(--border);
-}
-
-.card.open > .card-body { display: block; }
-
-/* Sub-cards */
-.subcard {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-top: 14px;
-  overflow: hidden;
-}
-
-.subcard-header {
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  user-select: none;
-  gap: 8px;
-}
-
-.subcard-header:hover { background: var(--surface2); }
-
-.subcard-body {
-  display: none;
-  padding: 14px 16px 16px;
-  border-top: 1px solid var(--border);
-}
-
-.subcard.open > .subcard-body { display: block; }
-
-/* ─── TEACHER CALLOUT ────────────────────────────────────────── */
-.teacher-only {
-  background: var(--teacher-bg);
-  border: 1px dashed var(--teacher-border);
-  border-radius: var(--radius);
-  padding: 12px 16px;
-  margin-top: 12px;
-  font-size: 13.5px;
-}
-
-.teacher-only::before {
-  content: "👩‍🏫 Teacher Note";
-  display: block;
-  font-weight: 600;
-  color: var(--teacher);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
-/* ─── CONCEPT SUMMARY ────────────────────────────────────────── */
-.concept-box {
-  background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  padding: 14px 16px;
-  margin: 12px 0;
-  font-size: 14.5px;
-}
-
-.concept-box strong {
-  display: block;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-}
-
-/* ─── FORMULA BOX ────────────────────────────────────────────── */
-.formula-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.formula-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  text-align: center;
-}
-
-.formula-card .formula-eq {
-  font-family: 'DM Mono', monospace;
-  font-size: 1.1em;
-  color: var(--accent);
-  margin: 4px 0;
-}
-
-.formula-card .formula-label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* ─── HINT BLOCK ─────────────────────────────────────────────── */
-.hint-block {
-  background: var(--yellow-bg);
-  border: 1px solid #e5c84e;
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  font-size: 13.5px;
-  margin-top: 10px;
-}
-
-.hint-block::before {
-  content: "💡 Hint";
-  display: block;
-  font-weight: 600;
-  color: var(--yellow);
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  margin-bottom: 4px;
-}
-
-/* ─── QUESTION ITEMS ─────────────────────────────────────────── */
-.q-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-top: 12px;
-}
-
-.q-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 6px;
-}
-
-.q-text {
-  font-size: 14.5px;
-  margin-bottom: 12px;
-}
-
-/* MCQ options */
-.mcq-options {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.mcq-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 13px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  background: var(--surface);
-  transition: all 0.15s;
-  user-select: none;
-}
-
-.mcq-option:hover { background: var(--accent-soft); border-color: var(--accent); }
-
-.mcq-option .opt-letter {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-  transition: all 0.15s;
-}
-
-.mcq-option.selected { border-color: var(--accent); background: var(--accent-soft); }
-.mcq-option.selected .opt-letter { background: var(--accent); color: white; border-color: var(--accent); }
-
-.mcq-option.correct { border-color: var(--green); background: var(--green-bg); pointer-events: none; }
-.mcq-option.correct .opt-letter { background: var(--green); color: white; border-color: var(--green); }
-
-.mcq-option.wrong { border-color: var(--red); background: var(--red-bg); pointer-events: none; }
-.mcq-option.wrong .opt-letter { background: var(--red); color: white; border-color: var(--red); }
-
-.mcq-option.disabled { pointer-events: none; opacity: 0.5; }
-
-/* Feedback */
-.feedback {
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  display: none;
-}
-
-.feedback.correct { background: var(--green-bg); color: var(--green); border: 1px solid #74c69d; display: block; }
-.feedback.wrong   { background: var(--red-bg);   color: var(--red);   border: 1px solid #f4a5ae; display: block; }
-
-.feedback .feedback-explanation {
-  margin-top: 6px;
-  font-size: 13px;
-  opacity: 0.85;
-}
-
-/* ─── TRUE/FALSE ─────────────────────────────────────────────── */
-.tf-buttons {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.tf-btn {
-  flex: 1;
-  padding: 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-  text-align: center;
-}
-
-.tf-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-.tf-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); pointer-events: none; }
-.tf-btn.wrong   { background: var(--red-bg);   border-color: var(--red);   color: var(--red);   pointer-events: none; }
-.tf-btn.disabled { pointer-events: none; opacity: 0.4; }
-
-/* ─── NUMERIC INPUT ──────────────────────────────────────────── */
-.num-input-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  align-items: center;
-}
-
-.num-input {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-family: 'DM Mono', monospace;
-  font-size: 14px;
-  background: var(--surface);
-  color: var(--text);
-  transition: border-color 0.15s;
-}
-
-.num-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,95,143,0.1); }
-
-.check-btn {
-  padding: 8px 18px;
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.check-btn:hover { opacity: 0.85; }
-
-/* ─── STAGED REVEAL (Problem Solving) ───────────────────────── */
-.staged-step {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  margin-top: 10px;
-  overflow: hidden;
-}
-
-.staged-step-header {
-  padding: 9px 14px;
-  background: var(--surface2);
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-}
-
-.staged-step-body {
-  display: none;
-  padding: 12px 14px;
-  font-size: 14px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-.staged-step.open .staged-step-body { display: block; }
-.staged-step .chevron { transition: transform 0.2s; font-size: 11px; }
-.staged-step.open .chevron { transform: rotate(180deg); }
-
-/* ─── MINI QUIZ ──────────────────────────────────────────────── */
-.quiz-wrapper {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-top: 12px;
-}
-
-.quiz-progress-bar {
-  height: 3px;
-  background: var(--border);
-  position: relative;
-}
-
-.quiz-progress-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease;
-  border-radius: 3px;
-}
-
-.quiz-question-area {
-  padding: 16px 16px 14px;
-}
-
-.quiz-counter {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 8px;
-}
-
-.quiz-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  background: var(--surface2);
-  border-top: 1px solid var(--border);
-}
-
-.quiz-score-display {
-  text-align: center;
-  padding: 24px 20px;
-  display: none;
-}
-
-.quiz-score-display .score-big {
-  font-family: 'DM Serif Display', serif;
-  font-size: 2.4rem;
-  color: var(--accent);
-  margin: 6px 0;
-}
-
-.quiz-score-display .score-label {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.quiz-score-display .score-feedback {
-  margin-top: 10px;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  display: inline-block;
-}
-
-.btn-ghost {
-  padding: 7px 14px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--text);
-  transition: all 0.15s;
-}
-
-.btn-ghost:hover { background: var(--surface); }
-
-.btn-primary {
-  padding: 7px 16px;
-  background: var(--accent);
-  border: none;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  color: white;
-  transition: opacity 0.15s;
-}
-
-.btn-primary:hover { opacity: 0.85; }
-.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/* ─── SIMULATION CARDS ───────────────────────────────────────── */
-.sim-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
-
-.sim-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sim-card .sim-icon { font-size: 1.6rem; }
-
-.sim-card .sim-title {
-  font-family: 'DM Serif Display', serif;
-  font-size: 1rem;
-}
-
-.sim-card .sim-desc {
-  font-size: 13px;
-  color: var(--text-muted);
-  flex: 1;
-}
-
-.sim-card .sim-observe {
-  font-size: 12.5px;
-  color: var(--yellow);
-  background: var(--yellow-bg);
-  border-radius: 6px;
-  padding: 7px 10px;
-  margin-top: 4px;
-}
-
-.sim-card .sim-observe::before {
-  content: "👁 Observe: ";
-  font-weight: 600;
-}
-
-.sim-link {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 6px 14px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.15s;
-}
-
-.sim-link:hover { background: var(--accent); color: white; }
-
-/* ─── MISTAKE CARDS ──────────────────────────────────────────── */
-.mistake-item {
-  background: var(--red-bg);
-  border: 1px solid #f4a5ae;
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  margin-top: 10px;
-  font-size: 13.5px;
-}
-
-.mistake-item .mistake-label {
-  font-weight: 600;
-  color: var(--red);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
-}
-
-.mistake-item .mistake-fix {
-  color: var(--green);
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.mistake-item .mistake-fix::before { content: "✓ Fix: "; font-weight: 600; }
-
-/* ─── TEMPLATE PANEL ─────────────────────────────────────────── */
-.template-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 20px;
-}
-
-.template-panel pre {
-  background: #1e1c19;
-  color: #d4cfc7;
-  padding: 16px 18px;
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
-  line-height: 1.7;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.template-panel pre .cm-k  { color: #7eb8d4; }  /* keyword  */
-.template-panel pre .cm-s  { color: #98c97a; }  /* string   */
-.template-panel pre .cm-c  { color: #7a7670; font-style: italic; } /* comment */
-.template-panel pre .cm-n  { color: #e0a97f; }  /* number   */
-
-/* ─── STEP LIST ──────────────────────────────────────────────── */
-.step-list { list-style: none; counter-reset: step-counter; margin-top: 8px; }
-.step-list li {
-  counter-increment: step-counter;
-  padding: 7px 10px 7px 42px;
-  position: relative;
-  font-size: 14px;
-  border-left: 1px dashed var(--border);
-  margin-left: 18px;
-  margin-bottom: 4px;
-}
-.step-list li::before {
-  content: counter(step-counter);
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  background: var(--accent);
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ─── INLINE BADGES ──────────────────────────────────────────── */
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.badge-blue   { background: var(--accent-soft);  color: var(--accent); }
-.badge-green  { background: var(--green-bg);      color: var(--green); }
-.badge-yellow { background: var(--yellow-bg);     color: var(--yellow); }
-.badge-red    { background: var(--red-bg);        color: var(--red); }
-
-/* ─── HOME SECTION ───────────────────────────────────────────── */
-.home-hero {
-  padding: 0 0 20px 0;
-}
-
-.home-hero h1 {
-  font-size: 2rem;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.home-hero p {
-  color: var(--text-muted);
-  max-width: 560px;
-  font-size: 14.5px;
-}
-
-.week-nav-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.week-nav-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-decoration: none;
-  display: block;
-}
-
-.week-nav-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 4px 16px rgba(47,95,143,0.12);
-  transform: translateY(-1px);
-}
-
-.week-nav-card .week-num {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.week-nav-card h3 {
-  font-size: 1rem;
-  color: var(--text);
-  margin-bottom: 4px;
-}
-
-.week-nav-card p {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-/* ─── SECTION HEADER ─────────────────────────────────────────── */
-.section-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin: 28px 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* ─── COPY CODE BUTTON ───────────────────────────────────────── */
-.copy-btn {
-  float: right;
-  margin-bottom: 8px;
-  padding: 4px 10px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 5px;
-  color: #a0998f;
-  font-size: 11px;
-  cursor: pointer;
-  font-family: 'DM Mono', monospace;
-  transition: all 0.15s;
-}
-.copy-btn:hover { background: rgba(255,255,255,0.15); color: #d4cfc7; }
-
-/* ─── UTILITY ────────────────────────────────────────────────── */
-.mt-8  { margin-top: 8px; }
-.mt-12 { margin-top: 12px; }
-.mt-16 { margin-top: 16px; }
-.small { font-size: 13px; color: var(--text-muted); }
-
+h1, h2 { font-family: 'DM Serif Display', serif; font-weight: 400; }
+h3 { font-weight: 500; }
+strong { font-weight: 600; }
+em { font-style: normal; font-weight: 600; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
 p + p { margin-top: 8px; }
 
-/* ─── SCROLLBAR ──────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ─── MOBILE ─────────────────────────────────────────────────── */
-@media (max-width: 760px) {
-  #sidenav { display: none; }
-  #main { padding: 16px 0 40px; }
-  .week-nav-grid { grid-template-columns: 1fr; }
-  .formula-grid { grid-template-columns: 1fr 1fr; }
-  .sim-grid { grid-template-columns: 1fr; }
+code, .mono, .formula-eq { font-family: 'DM Mono', monospace; }
+code { font-size: 14px; overflow-wrap: anywhere; }
+
+.icon {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
 }
+
+/* Teacher mode */
+body:not(.teacher-mode) .teacher-only,
+body:not(.teacher-mode) .answer-reveal,
+body:not(.teacher-mode) .draft { display: none !important; }
+body.teacher-mode .hint-block { display: block !important; }
+body.teacher-mode .answer-hidden { display: none !important; }
+
+/* Top bar */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  height: var(--topbar); padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.topbar-title { font-size: 16px; font-weight: 500; white-space: nowrap; }
+.topbar-right { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+#mode-label { font-size: 14px; color: var(--text-muted); }
+.mode-toggle, .menu-btn {
+  height: 36px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 14px; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  transition: background-color var(--ease);
+}
+.mode-toggle:hover, .menu-btn:hover { background: var(--surface2); }
+.menu-btn { display: none; gap: 8px; }
+
+/* Layout */
+#layout { display: flex; gap: 40px; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+#sidenav {
+  width: 200px; flex: none; padding: 32px 0;
+  position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); overflow-y: auto;
+}
+#sidenav ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+#sidenav a {
+  height: 36px; padding: 0 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; color: var(--text-2); text-decoration: none; border-radius: var(--radius);
+  transition: background-color var(--ease), color var(--ease);
+}
+#sidenav a:hover { background: var(--surface2); color: var(--text); }
+#sidenav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+#sidenav .nav-section { display: block; padding: 20px 12px 4px; font-size: 13px; line-height: 20px; color: var(--text-muted); }
+#main { flex: 1; min-width: 0; padding: 40px 0 80px; }
+
+/* Home: a contents page */
+.home-hero h1 { font-size: 36px; line-height: 44px; max-width: 18em; }
+.home-hero p { margin-top: 8px; max-width: 36rem; color: var(--text-2); }
+.week-nav-grid { margin-top: 32px; border-top: 1px solid var(--text); }
+.week-nav-card {
+  display: grid; grid-template-columns: 80px 240px 1fr; align-items: baseline;
+  padding: 16px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--border);
+}
+.week-nav-card .week-num { font-size: 14px; color: var(--text-muted); }
+.week-nav-card h3 { font-size: 17px; transition: color var(--ease); }
+.week-nav-card:hover h3 { color: var(--accent); }
+.week-nav-card p { margin: 0; font-size: 15px; color: var(--text-2); }
+
+/* Sections. The label is only the link target; the card heading carries the name. */
+.section-label { height: 0; margin-top: 32px; overflow: hidden; scroll-margin-top: 72px; }
+#home { scroll-margin-top: 72px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card-header, .subcard-header, .staged-step-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer; user-select: none;
+}
+.card-header { min-height: 64px; padding: 16px 24px; border-radius: var(--radius-lg); }
+.card-header h2 { font-size: 22px; line-height: 28px; }
+.card-header:hover h2, .subcard-header:hover h3 { color: var(--accent); }
+.card-header h2, .subcard-header h3 { transition: color var(--ease); }
+.card-body { display: none; padding: 0 24px 24px; }
+.card.open > .card-body { display: block; }
+
+.chevron { display: inline-flex; color: var(--text-muted); transition: transform var(--ease); }
+.card.open > .card-header .chevron,
+.subcard.open > .subcard-header .chevron,
+.staged-step.open .chevron { transform: rotate(180deg); }
+
+.subcard { border-top: 1px solid var(--border); }
+.subcard-header { min-height: 56px; padding: 16px 0; }
+.subcard-header h3 { font-size: 17px; line-height: 24px; }
+.subcard-body { display: none; padding: 0 0 32px; }
+.subcard.open > .subcard-body { display: block; }
+
+/* Concepts */
+.concept-box { max-width: 44rem; margin-top: 16px; color: var(--text-2); }
+.concept-box:first-child { margin-top: 0; }
+.concept-box > strong { display: block; color: var(--text); }
+.card-body > .concept-box { margin: 0 0 24px; }
+
+/* Formulas */
+.formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; }
+.formula-card { padding: 12px 0; border-top: 1px solid var(--border); }
+.formula-card .formula-eq { font-size: 18px; line-height: 28px; }
+.formula-card .formula-label { font-size: 14px; line-height: 20px; color: var(--text-muted); }
+
+/* Motion graph */
+.motion-graph { margin: 0 0 24px; }
+.motion-graph svg { display: block; width: 100%; max-width: 680px; height: auto; }
+.motion-graph text { font-family: 'DM Sans', sans-serif; font-size: 15px; fill: var(--text-2); }
+.motion-graph .strong { fill: var(--text); font-weight: 500; }
+.motion-graph .line-label { fill: var(--accent); font-weight: 500; }
+.motion-graph figcaption { max-width: 44rem; margin-top: 12px; color: var(--text-2); }
+
+/* Notes and hints */
+.teacher-only, .draft, .hint-block {
+  margin-top: 16px; padding: 12px 16px;
+  font-size: 15px; background: var(--surface2); border-radius: var(--radius);
+}
+.teacher-only::before, .draft::before, .hint-block::before {
+  display: block; font-size: 14px; font-weight: 600; color: var(--text);
+}
+.teacher-only::before { content: "Teacher note"; }
+.draft::before { content: "Unfinished, hidden from students"; }
+.hint-block::before { content: "Hint"; }
+.subcard.draft { padding: 12px 16px 0; }
+.subcard.draft .subcard-header { padding: 0; min-height: 48px; }
+.subcard.draft .subcard-body { padding-bottom: 16px; }
+
+/* Questions */
+.q-item + .q-item { margin-top: 32px; }
+.q-label { font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.q-text { max-width: 44rem; margin: 4px 0 16px; font-size: 17px; line-height: 26px; }
+.mcq-options { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.mcq-option, .tf-btn {
+  min-height: 44px; padding: 8px 12px;
+  background: var(--surface); border: 1px solid #cfccc6; border-radius: var(--radius);
+  transition: background-color var(--ease), border-color var(--ease);
+}
+.mcq-option { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.opt-letter { width: 16px; flex: none; font-weight: 500; color: var(--text-muted); }
+.mcq-option:hover, .mcq-option.selected, .tf-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.tf-buttons { display: flex; gap: 8px; max-width: 560px; }
+.tf-btn { flex: 1; font-weight: 500; }
+.mcq-option.disabled, .tf-btn.disabled { pointer-events: none; color: var(--text-muted); }
+.mcq-option.correct, .tf-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); pointer-events: none; }
+.mcq-option.wrong, .tf-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); pointer-events: none; }
+.mcq-option.correct .opt-letter, .mcq-option.wrong .opt-letter { color: inherit; }
+
+.feedback { display: none; max-width: 44rem; margin-top: 12px; padding: 12px 16px; font-size: 15px; border-radius: var(--radius); }
+.feedback.correct { display: block; background: var(--green-bg); color: var(--green); }
+.feedback.wrong { display: block; background: var(--red-bg); color: var(--red); }
+
+.num-input-row { display: flex; gap: 8px; max-width: 400px; margin-top: 12px; }
+.num-input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 12px;
+  background: var(--surface); border: 1px solid #cfccc6; border-radius: var(--radius);
+}
+.num-input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.num-input::placeholder { color: var(--text-muted); }
+
+.check-btn, .btn-primary, .btn-ghost {
+  min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; border-radius: var(--radius);
+  transition: background-color var(--ease);
+}
+.check-btn, .btn-primary { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+.check-btn:hover, .btn-primary:hover { background: #264f78; }
+.btn-primary:disabled, .check-btn:disabled { background: var(--surface2); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--surface2); }
+
+/* Signature: worked steps sit beside a ruled notebook margin */
+.staged-step { position: relative; padding-left: 56px; }
+.staged-step::before { content: ""; position: absolute; left: 36px; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.staged-step-header { min-height: 48px; padding: 12px 0; font-weight: 500; }
+.staged-step-header .step-n { position: absolute; left: 0; width: 24px; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+.staged-step-header .step-t { flex: 1; }
+.staged-step-header:hover .step-t { color: var(--accent); }
+.staged-step-body { display: none; padding: 0 0 16px; color: var(--text-2); }
+.staged-step.open .staged-step-body { display: block; }
+
+/* Quiz */
+.quiz-wrapper { margin-top: 16px; border-top: 1px solid var(--border); }
+.quiz-progress-bar { height: 4px; background: var(--surface2); }
+.quiz-progress-fill { height: 100%; background: var(--accent); }
+.quiz-question-area { padding: 16px 0; }
+.quiz-counter { font-size: 14px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.quiz-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+.quiz-score-display { display: none; padding: 24px 0; }
+.score-big { font-size: 32px; line-height: 40px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.score-label { font-size: 14px; color: var(--text-muted); }
+.score-feedback { display: inline-block; margin-top: 12px; padding: 12px 16px; font-size: 15px; border-radius: var(--radius); }
+
+/* Simulations */
+.sim-grid { margin-top: 16px; }
+.sim-card {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: start;
+  padding: 16px 0; border-top: 1px solid var(--border);
+}
+.sim-title { font-size: 17px; font-weight: 500; }
+.sim-desc, .sim-observe { grid-column: 1; max-width: 40rem; font-size: 15px; color: var(--text-2); }
+.sim-observe { margin-top: 4px; }
+.sim-observe::before { content: "Observe: "; font-weight: 500; color: var(--text); }
+.sim-link {
+  grid-column: 2; grid-row: 1 / span 3; min-height: 44px;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500; color: var(--accent); text-decoration: none;
+}
+.sim-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Common mistakes */
+.mistake-item { max-width: 44rem; padding: 12px 0; border-top: 1px solid var(--border); }
+.mistake-item:first-child { border-top: 0; padding-top: 0; }
+.mistake-label { font-size: 14px; color: var(--red); }
+.mistake-fix { color: var(--text-2); }
+.mistake-fix::before { content: "Fix: "; font-weight: 600; color: var(--green); }
+.mistake-item.draft { padding: 12px 16px; }
+
+/* Teacher reference */
+.template-panel pre, .code-sample {
+  padding: 16px; font-family: 'DM Mono', monospace; font-size: 13px; line-height: 20px;
+  background: var(--surface2); border-radius: var(--radius);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.cm-k { color: var(--accent); }
+.cm-s { color: var(--text); }
+.cm-c { color: var(--text-muted); }
+.cm-n { color: var(--green); }
+.copy-btn { float: right; min-height: 32px; padding: 0 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+.copy-btn:hover { background: var(--bg); }
+.step-list, .plain-list { padding-left: 24px; max-width: 44rem; }
+.step-list li, .plain-list li { padding: 4px 0; color: var(--text-2); }
+
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.small { font-size: 15px; color: var(--text-2); }
+
+@media (max-width: 760px) {
+  #topbar { padding: 0 16px; }
+  #mode-label, .topbar-title .long { display: none; }
+  .menu-btn { display: inline-flex; }
+  .topbar-right { gap: 8px; }
+  #layout { display: block; padding: 0 16px; }
+  #sidenav {
+    display: none; position: fixed; inset: var(--topbar) 0 auto 0; z-index: 90;
+    width: auto; height: auto; max-height: calc(100vh - var(--topbar));
+    padding: 8px 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+  body.nav-open #sidenav { display: block; }
+  #sidenav a { height: 44px; font-size: 16px; }
+  #main { padding: 24px 0 48px; }
+  .home-hero h1 { font-size: 30px; line-height: 36px; }
+  .week-nav-grid { margin-top: 24px; }
+  .week-nav-card { grid-template-columns: 1fr; }
+  .section-label { margin-top: 16px; }
+  .card-header { padding: 16px; }
+  .card-header h2 { font-size: 20px; }
+  .card-body { padding: 0 16px 16px; }
+  .staged-step { padding-left: 40px; }
+  .staged-step::before { left: 24px; }
+  .staged-step-header .step-n { width: 12px; }
+  .sim-card { grid-template-columns: 1fr; }
+  .sim-link { grid-column: 1; grid-row: auto; }
+  .motion-graph text { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></symbol><symbol id="i-graph" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-5 3 3 5-6"/></symbol><symbol id="i-vector" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5L5 19"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/></symbol><symbol id="i-quiz" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 13l1.5 1.5L8 12M12 6h8M12 13h8M12 20h8M4 20h4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17L17 7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol></svg>
 
 <!-- ████████████ TOP BAR ████████████ -->
 <div id="topbar">
-  <div class="topbar-title">PHY001 · Preparatory Physics</div>
+  <div class="topbar-title">PHY001<span class="long"> · Preparatory Physics</span></div>
   <div class="topbar-right">
-    <span id="mode-label" style="font-size:13px;color:var(--text-muted)">Student Mode</span>
-    <div class="mode-toggle" id="modeToggle" title="Toggle Teacher / Student Mode">
-      <span id="modeToggleLeft">Switch to</span>
-      <span class="pill" id="modePill">Teacher</span>
-    </div>
+    <span id="mode-label">Student mode</span>
+    <button type="button" class="mode-toggle" id="modeToggle">
+      <span id="modeToggleLeft">Switch to</span> <span id="modePill">teacher</span>
+    </button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sidenav"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
   </div>
 </div>
 
@@ -967,16 +347,16 @@ p + p { margin-top: 8px; }
   <!-- ── SIDEBAR ── -->
   <nav id="sidenav">
     <ul>
-      <li><span class="nav-section">Navigation</span></li>
-      <li><a href="#home" class="nav-link active">🏠 Home</a></li>
-      <li><a href="#week1" class="nav-link">📘 Week 1</a></li>
-      <li><a href="#week2" class="nav-link">📗 Week 2</a></li>
-      <li><a href="#week3" class="nav-link">📙 Week 3</a></li>
-      <li><a href="#sims" class="nav-link">🔬 Simulations</a></li>
-      <li><a href="#quickquiz" class="nav-link">⚡ Quick Quiz</a></li>
+      <li><span class="nav-section">Course</span></li>
+      <li><a href="#home" class="nav-link active"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</a></li>
+      <li><a href="#week1" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg> Week 1</a></li>
+      <li><a href="#week2" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-graph"/></svg> Week 2</a></li>
+      <li><a href="#week3" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-vector"/></svg> Week 3</a></li>
+      <li><a href="#sims" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg> Simulations</a></li>
+      <li><a href="#quickquiz" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-quiz"/></svg> Quick Quiz</a></li>
       <li><span class="nav-section">Tools</span></li>
-      <li><a href="#teacherpanel" class="nav-link">👩‍🏫 Teacher Panel</a></li>
-      <li><a href="#template" class="nav-link">🧩 Template System</a></li>
+      <li><a href="#teacherpanel" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> Teacher Panel</a></li>
+      <li><a href="#template" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg> Template System</a></li>
     </ul>
   </nav>
 
@@ -986,9 +366,9 @@ p + p { margin-top: 8px; }
     <!-- ═══════════════════════════════════════ HOME -->
     <section id="home">
       <div class="home-hero">
-        <h1>Welcome to PHY001</h1>
-        <p>Preparatory Physics — AUS Foundation Programme. Select a week below to begin, or explore the simulations and quiz sections.</p>
-        <div id="teacher-welcome" class="teacher-only" style="margin-top:14px">
+        <h1>Units, motion and forces in three weeks</h1>
+        <p>Preparatory Physics for the AUS Foundation Programme. Start with a week, or go straight to the simulations and the quiz.</p>
+        <div id="teacher-welcome" class="teacher-only">
           This site runs in <strong>Student Mode</strong> by default — answers and explanations are hidden. Switch to <strong>Teacher Mode</strong> (top-right) to reveal all solutions, notes, and common mistakes. Content for each week is stored in the <code>WEEK_TEMPLATE_SYSTEM</code> JavaScript object — see the Template Panel to add new weeks.
         </div>
       </div>
@@ -1001,7 +381,7 @@ p + p { margin-top: 8px; }
         </a>
         <a class="week-nav-card" href="#week2" onclick="openCard('week2-card')">
           <div class="week-num">Week 2</div>
-          <h3>Kinematics — 1D</h3>
+          <h3>Kinematics (1D)</h3>
           <p>Displacement, velocity, acceleration, SUVAT</p>
         </a>
         <a class="week-nav-card" href="#week3" onclick="openCard('week3-card')">
@@ -1017,16 +397,16 @@ p + p { margin-top: 8px; }
 
     <div class="card" id="week1-card">
       <div class="card-header" onclick="toggleCard('week1-card')">
-        <h2><span class="card-icon icon-blue">📘</span> Week 1 — Units &amp; Measurement</h2>
-        <span class="chevron">▼</span>
+        <h2>Week 1. Units &amp; Measurement</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
 
         <!-- Concept Summary -->
         <div class="subcard" id="w1-concepts">
           <div class="subcard-header" onclick="toggleSubcard('w1-concepts')">
-            <h3><span class="card-icon icon-blue">💡</span> Concept Summary</h3>
-            <span class="chevron">▼</span>
+            <h3>Concept summary</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="concept-box">
@@ -1050,8 +430,8 @@ p + p { margin-top: 8px; }
         <!-- Key Formulas -->
         <div class="subcard" id="w1-formulas">
           <div class="subcard-header" onclick="toggleSubcard('w1-formulas')">
-            <h3><span class="card-icon icon-green">📐</span> Key Formulas &amp; Conversions</h3>
-            <span class="chevron">▼</span>
+            <h3>Key formulas and conversions</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="formula-grid">
@@ -1070,15 +450,15 @@ p + p { margin-top: 8px; }
                 <div class="formula-label">cancel unwanted units</div>
               </div>
             </div>
-            <p class="small mt-12">📌 Placeholder — additional formulas will be added here.</p>
+            <p class="small draft">Additional formulas will be added here.</p>
           </div>
         </div>
 
         <!-- Worked Example -->
         <div class="subcard" id="w1-example">
           <div class="subcard-header" onclick="toggleSubcard('w1-example')">
-            <h3><span class="card-icon icon-yellow">📝</span> Worked Example</h3>
-            <span class="chevron">▼</span>
+            <h3>Worked example</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="q-item">
@@ -1086,8 +466,7 @@ p + p { margin-top: 8px; }
               <div class="q-text">Convert 72 km/h to m/s. Show your working using the factor-label method.</div>
 
               <div class="staged-step" id="ex1-s1">
-                <div class="staged-step-header" onclick="toggleStaged('ex1-s1')">
-                  Step 1 — Write down what you're converting <span class="chevron">▼</span>
+                <div class="staged-step-header" onclick="toggleStaged('ex1-s1')"><span class="step-n">1</span><span class="step-t">Write down what you're converting</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
                 </div>
                 <div class="staged-step-body">
                   Start: <strong>72 km/h</strong><br>
@@ -1096,8 +475,7 @@ p + p { margin-top: 8px; }
               </div>
 
               <div class="staged-step" id="ex1-s2">
-                <div class="staged-step-header" onclick="toggleStaged('ex1-s2')">
-                  Step 2 — Set up conversion fractions <span class="chevron">▼</span>
+                <div class="staged-step-header" onclick="toggleStaged('ex1-s2')"><span class="step-n">2</span><span class="step-t">Set up conversion fractions</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
                 </div>
                 <div class="staged-step-body">
                   <code>72 km/h × (1000 m / 1 km) × (1 h / 3600 s)</code><br><br>
@@ -1106,12 +484,11 @@ p + p { margin-top: 8px; }
               </div>
 
               <div class="staged-step" id="ex1-s3">
-                <div class="staged-step-header" onclick="toggleStaged('ex1-s3')">
-                  Step 3 — Calculate <span class="chevron">▼</span>
+                <div class="staged-step-header" onclick="toggleStaged('ex1-s3')"><span class="step-n">3</span><span class="step-t">Calculate</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
                 </div>
                 <div class="staged-step-body">
                   <code>72 × 1000 / 3600 = 20 m/s</code><br><br>
-                  ✅ <strong>Answer: 20 m/s</strong>
+                  <strong>Answer: 20 m/s</strong>
                 </div>
               </div>
 
@@ -1125,14 +502,14 @@ p + p { margin-top: 8px; }
         <!-- MCQs -->
         <div class="subcard" id="w1-mcq">
           <div class="subcard-header" onclick="toggleSubcard('w1-mcq')">
-            <h3><span class="card-icon icon-blue">🔘</span> Multiple Choice Questions</h3>
-            <span class="chevron">▼</span>
+            <h3>Multiple choice</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
 
             <!-- MCQ 1 -->
             <div class="q-item" id="mcq-w1-1">
-              <div class="q-label">MCQ · L1</div>
+              <div class="q-label">Multiple choice, level 1</div>
               <div class="q-text">How many significant figures are in the number <strong>0.00304</strong>?</div>
               <div class="mcq-options" data-correct="B" data-explanation="The leading zeros are not significant. The digits 3, 0, and 4 are all significant — the zero between 3 and 4 is significant because it is between two non-zero digits.">
                 <div class="mcq-option" data-val="A"><span class="opt-letter">A</span> 2</div>
@@ -1143,18 +520,18 @@ p + p { margin-top: 8px; }
               <div class="feedback" id="mcq-w1-1-fb"></div>
               <div class="hint-block" style="display:none" id="mcq-w1-1-hint">Start by ignoring all leading zeros. Count only from the first non-zero digit onward.</div>
               <div class="mt-8">
-                <button class="btn-ghost" onclick="toggleHint('mcq-w1-1-hint')">💡 Show Hint</button>
+                <button class="btn-ghost" onclick="toggleHint('mcq-w1-1-hint')">Show hint</button>
               </div>
               <div class="teacher-only">
-                <strong>Teacher note:</strong> The zero between 3 and 4 is the most commonly missed sig fig. Reinforce: "zeros sandwiched between non-zero digits are always significant."
+                The zero between 3 and 4 is the most commonly missed sig fig. Reinforce: "zeros sandwiched between non-zero digits are always significant."
               </div>
             </div>
 
             <!-- MCQ 2 placeholder -->
-            <div class="q-item">
-              <div class="q-label">MCQ · L2 — Placeholder</div>
+            <div class="q-item draft">
+              <div class="q-label">Multiple choice, level 2</div>
               <div class="q-text">[ Week 1 MCQ #2 will be added here — conversion between SI prefixes ]</div>
-              <p class="small mt-8">📌 Insert question following the pattern above.</p>
+              <p class="small mt-8">Insert question following the pattern above.</p>
             </div>
 
           </div>
@@ -1163,17 +540,17 @@ p + p { margin-top: 8px; }
         <!-- True / False -->
         <div class="subcard" id="w1-tf">
           <div class="subcard-header" onclick="toggleSubcard('w1-tf')">
-            <h3><span class="card-icon icon-green">✅</span> True / False</h3>
-            <span class="chevron">▼</span>
+            <h3>True or false</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
 
             <div class="q-item" id="tf-w1-1">
-              <div class="q-label">True / False</div>
+              <div class="q-label">True or false</div>
               <div class="q-text">The kilogram is an SI base unit for <em>weight</em>.</div>
               <div class="tf-buttons">
                 <button class="tf-btn" onclick="checkTF('tf-w1-1', false, this, 'False is correct. The kilogram measures <strong>mass</strong>, not weight. Weight is a force measured in Newtons.')">True</button>
-                <button class="tf-btn" onclick="checkTF('tf-w1-1', true, this, 'False is correct. The kilogram measures <strong>mass</strong>, not weight. Weight is a force measured in Newtons.')">False</button>
+                <button class="tf-btn" onclick="checkTF('tf-w1-1', false, this, 'False is correct. The kilogram measures <strong>mass</strong>, not weight. Weight is a force measured in Newtons.')">False</button>
               </div>
               <div class="feedback" id="tf-w1-1-fb"></div>
               <div class="teacher-only">
@@ -1187,20 +564,20 @@ p + p { margin-top: 8px; }
         <!-- Short Numeric -->
         <div class="subcard" id="w1-numeric">
           <div class="subcard-header" onclick="toggleSubcard('w1-numeric')">
-            <h3><span class="card-icon icon-yellow">🔢</span> Short Numeric Answer</h3>
-            <span class="chevron">▼</span>
+            <h3>Short numeric answer</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="q-item">
-              <div class="q-label">Numeric · L1</div>
+              <div class="q-label">Numeric, level 1</div>
               <div class="q-text">Express 0.000056 m in scientific notation. Enter the exponent only (e.g. if the answer is 5.6 × 10⁻⁵, enter <strong>-5</strong>).</div>
               <div class="hint-block" id="num-w1-1-hint" style="display:none">Move the decimal point until there is exactly one non-zero digit before it. Count how many places you moved.</div>
               <div class="num-input-row">
-                <input type="number" class="num-input" id="num-w1-1-input" placeholder="Enter exponent...">
+                <input type="number" class="num-input" id="num-w1-1-input" placeholder="Exponent">
                 <button class="check-btn" onclick="checkNumeric('num-w1-1', -5, 0)">Check</button>
               </div>
               <div class="feedback" id="num-w1-1-fb"></div>
-              <div class="mt-8"><button class="btn-ghost" onclick="toggleHint('num-w1-1-hint')">💡 Show Hint</button></div>
+              <div class="mt-8"><button class="btn-ghost" onclick="toggleHint('num-w1-1-hint')">Show hint</button></div>
             </div>
           </div>
         </div>
@@ -1208,24 +585,24 @@ p + p { margin-top: 8px; }
         <!-- Problem Solving -->
         <div class="subcard" id="w1-ps">
           <div class="subcard-header" onclick="toggleSubcard('w1-ps')">
-            <h3><span class="card-icon icon-red">🧠</span> Problem Solving</h3>
-            <span class="chevron">▼</span>
+            <h3>Problem solving</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="q-item">
-              <div class="q-label">Problem · L2</div>
+              <div class="q-label">Problem, level 2</div>
               <div class="q-text">A student measures a table as 1.56 m long. The actual length is 1.50 m. Calculate the percent error. Reveal each step when ready.</div>
               <div class="staged-step" id="ps-w1-s1">
-                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s1')">Step 1 — Identify given values <span class="chevron">▼</span></div>
+                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s1')"><span class="step-n">1</span><span class="step-t">Identify given values</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span></div>
                 <div class="staged-step-body">Measured = 1.56 m &nbsp;|&nbsp; Actual = 1.50 m</div>
               </div>
               <div class="staged-step" id="ps-w1-s2">
-                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s2')">Step 2 — Apply formula <span class="chevron">▼</span></div>
+                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s2')"><span class="step-n">2</span><span class="step-t">Apply formula</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span></div>
                 <div class="staged-step-body"><code>|1.56 − 1.50| / 1.50 × 100%</code> = <code>0.06 / 1.50 × 100%</code></div>
               </div>
               <div class="staged-step" id="ps-w1-s3">
-                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s3')">Step 3 — Answer <span class="chevron">▼</span></div>
-                <div class="staged-step-body">✅ <strong>4.0%</strong> percent error</div>
+                <div class="staged-step-header" onclick="toggleStaged('ps-w1-s3')"><span class="step-n">3</span><span class="step-t">Answer</span><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span></div>
+                <div class="staged-step-body"><strong>4.0%</strong> percent error</div>
               </div>
             </div>
           </div>
@@ -1234,8 +611,8 @@ p + p { margin-top: 8px; }
         <!-- Mini Quiz -->
         <div class="subcard" id="w1-quiz">
           <div class="subcard-header" onclick="toggleSubcard('w1-quiz')">
-            <h3><span class="card-icon icon-purple">⚡</span> Mini Quiz</h3>
-            <span class="chevron">▼</span>
+            <h3>Mini quiz</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <p class="small mb-8">5-question quick check. Scored automatically.</p>
@@ -1246,22 +623,22 @@ p + p { margin-top: 8px; }
         <!-- Common Mistakes -->
         <div class="subcard" id="w1-mistakes">
           <div class="subcard-header" onclick="toggleSubcard('w1-mistakes')">
-            <h3><span class="card-icon icon-red">⚠️</span> Common Mistakes</h3>
-            <span class="chevron">▼</span>
+            <h3>Common mistakes</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="mistake-item">
-              <div class="mistake-label">Mistake #1</div>
+              <div class="mistake-label">Mistake 1</div>
               Counting leading zeros as significant figures (e.g. saying 0.0045 has 4 sig figs).
               <div class="mistake-fix">Only start counting from the first non-zero digit. 0.0045 has 2 sig figs.</div>
             </div>
             <div class="mistake-item">
-              <div class="mistake-label">Mistake #2</div>
+              <div class="mistake-label">Mistake 2</div>
               Flipping the conversion fraction (e.g. multiplying by h/3600 instead of 3600s/h).
               <div class="mistake-fix">Write out the unit you want to cancel on the bottom of the fraction.</div>
             </div>
-            <div class="mistake-item">
-              <div class="mistake-label">Mistake #3 — Placeholder</div>
+            <div class="mistake-item draft">
+              <div class="mistake-label">Mistake 3</div>
               [ Add Week 1 common mistake #3 here ]
               <div class="mistake-fix">[ Correction here ]</div>
             </div>
@@ -1269,10 +646,10 @@ p + p { margin-top: 8px; }
         </div>
 
         <!-- Simulations link for this week -->
-        <div class="subcard" id="w1-sims">
+        <div class="subcard draft" id="w1-sims">
           <div class="subcard-header" onclick="toggleSubcard('w1-sims')">
-            <h3><span class="card-icon icon-green">🔬</span> Simulations for This Week</h3>
-            <span class="chevron">▼</span>
+            <h3>Simulations for this week</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <p class="small">[ Week 1 simulation links — placeholder. Will link to PhET unit conversion tools. ]</p>
@@ -1287,16 +664,36 @@ p + p { margin-top: 8px; }
 
     <div class="card" id="week2-card">
       <div class="card-header" onclick="toggleCard('week2-card')">
-        <h2><span class="card-icon icon-green">📗</span> Week 2 — Kinematics (1D)</h2>
-        <span class="chevron">▼</span>
+        <h2>Week 2. Kinematics (1D)</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
+
+        <figure class="motion-graph">
+          <svg viewBox="0 0 680 340" role="img" aria-label="Velocity-time graph. The line rises from 4 m/s at 0 s to 14 m/s at 5 s. The area under it is a rectangle, ut = 20 m, and a triangle, half a t squared = 25 m.">
+            <g stroke="#e4e2de"><path d="M80 220H620"/><path d="M80 160H620"/><path d="M80 100H620"/><path d="M80 40H620"/></g>
+            <path d="M80 280V220H580V280Z" fill="#dbe6f0"/>
+            <path d="M80 220L580 70V220Z" fill="#b9cee2"/>
+            <path d="M80 24V280H620" fill="none" stroke="#1d1c1a" stroke-width="1.5"/>
+            <path d="M80 220L580 70" fill="none" stroke="#2f5f8f" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="80" cy="220" r="5" fill="#2f5f8f"/><circle cx="580" cy="70" r="5" fill="#2f5f8f"/>
+            <text x="68" y="285" text-anchor="end">0</text><text x="68" y="225" text-anchor="end">4</text><text x="68" y="165" text-anchor="end">8</text><text x="68" y="105" text-anchor="end">12</text><text x="68" y="45" text-anchor="end">16</text><text x="80" y="304" text-anchor="middle">0</text><text x="180" y="304" text-anchor="middle">1</text><text x="280" y="304" text-anchor="middle">2</text><text x="380" y="304" text-anchor="middle">3</text><text x="480" y="304" text-anchor="middle">4</text><text x="580" y="304" text-anchor="middle">5</text>
+            <text x="92" y="32">v (m/s)</text>
+            <text x="620" y="330" text-anchor="end">t (s)</text>
+            <text class="line-label" x="92" y="172">u = 4 m/s</text>
+            <text class="line-label" x="570" y="54" text-anchor="end">v = 14 m/s</text>
+            <text class="line-label" x="310" y="128" text-anchor="end">slope = a = 2 m/s²</text>
+            <text class="strong" x="330" y="256" text-anchor="middle">ut = 20 m</text>
+            <text class="strong" x="450" y="184" text-anchor="middle">½at² = 25 m</text>
+          </svg>
+          <figcaption>The area under a velocity–time line is the displacement. Here s = ut + ½at² = 20 + 25 = 45 m.</figcaption>
+        </figure>
 
         <!-- Concept Summary -->
         <div class="subcard" id="w2-concepts">
           <div class="subcard-header" onclick="toggleSubcard('w2-concepts')">
-            <h3><span class="card-icon icon-blue">💡</span> Concept Summary</h3>
-            <span class="chevron">▼</span>
+            <h3>Concept summary</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="concept-box">
@@ -1316,8 +713,8 @@ p + p { margin-top: 8px; }
         <!-- Key Formulas -->
         <div class="subcard" id="w2-formulas">
           <div class="subcard-header" onclick="toggleSubcard('w2-formulas')">
-            <h3><span class="card-icon icon-green">📐</span> SUVAT Equations</h3>
-            <span class="chevron">▼</span>
+            <h3>SUVAT equations</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="formula-grid">
@@ -1342,7 +739,7 @@ p + p { margin-top: 8px; }
                 <div class="formula-label">no a</div>
               </div>
             </div>
-            <div class="teacher-only" style="margin-top:12px">
+            <div class="teacher-only">
               Teach students to always list the 5 SUVAT variables first, circle the unknown, and pick the equation that has exactly 3 knowns + the unknown.
             </div>
           </div>
@@ -1351,12 +748,12 @@ p + p { margin-top: 8px; }
         <!-- MCQ Placeholder -->
         <div class="subcard" id="w2-mcq">
           <div class="subcard-header" onclick="toggleSubcard('w2-mcq')">
-            <h3><span class="card-icon icon-blue">🔘</span> MCQ — Kinematics</h3>
-            <span class="chevron">▼</span>
+            <h3>Multiple choice</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="q-item" id="mcq-w2-1">
-              <div class="q-label">MCQ · L1</div>
+              <div class="q-label">Multiple choice, level 1</div>
               <div class="q-text">A car starts from rest and accelerates at 3 m/s² for 4 seconds. What is its final velocity?</div>
               <div class="mcq-options" data-correct="C" data-explanation="Using v = u + at: v = 0 + (3)(4) = 12 m/s. The car started from rest so u = 0.">
                 <div class="mcq-option" data-val="A"><span class="opt-letter">A</span> 3 m/s</div>
@@ -1366,19 +763,19 @@ p + p { margin-top: 8px; }
               </div>
               <div class="feedback" id="mcq-w2-1-fb"></div>
               <div class="hint-block" id="mcq-w2-1-hint" style="display:none">Which SUVAT equation connects v, u, a, and t?</div>
-              <div class="mt-8"><button class="btn-ghost" onclick="toggleHint('mcq-w2-1-hint')">💡 Show Hint</button></div>
+              <div class="mt-8"><button class="btn-ghost" onclick="toggleHint('mcq-w2-1-hint')">Show hint</button></div>
             </div>
           </div>
         </div>
 
         <!-- Remaining sub-sections as placeholders -->
-        <div class="subcard" id="w2-placeholder">
+        <div class="subcard draft" id="w2-placeholder">
           <div class="subcard-header" onclick="toggleSubcard('w2-placeholder')">
-            <h3><span class="card-icon icon-yellow">📋</span> Guided Practice, T/F, Problem Solving, Mini Quiz</h3>
-            <span class="chevron">▼</span>
+            <h3>Guided practice, true or false, problem solving, mini quiz</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
-            <p class="small">📌 <strong>Placeholder</strong> — Week 2 full content will be inserted here using the Week Template System. Sections: Guided Practice · MCQs · True/False · Numeric · Problem Solving · Mini Quiz · Common Mistakes · Simulations.</p>
+            <p class="small">Week 2 full content will be inserted here using the Week Template System. Sections: Guided Practice · MCQs · True/False · Numeric · Problem Solving · Mini Quiz · Common Mistakes · Simulations.</p>
             <p class="small mt-8">See the <strong>Template System Panel</strong> at the bottom of this page for how to populate this week.</p>
           </div>
         </div>
@@ -1391,16 +788,16 @@ p + p { margin-top: 8px; }
 
     <div class="card" id="week3-card">
       <div class="card-header" onclick="toggleCard('week3-card')">
-        <h2><span class="card-icon icon-yellow">📙</span> Week 3 — Vectors &amp; Forces</h2>
-        <span class="chevron">▼</span>
+        <h2>Week 3. Vectors &amp; Forces</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
 
         <!-- Concept Summary -->
         <div class="subcard" id="w3-concepts">
           <div class="subcard-header" onclick="toggleSubcard('w3-concepts')">
-            <h3><span class="card-icon icon-blue">💡</span> Concept Summary</h3>
-            <span class="chevron">▼</span>
+            <h3>Concept summary</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="concept-box">
@@ -1422,13 +819,13 @@ p + p { margin-top: 8px; }
         </div>
 
         <!-- Placeholder for rest of week 3 -->
-        <div class="subcard" id="w3-placeholder">
+        <div class="subcard draft" id="w3-placeholder">
           <div class="subcard-header" onclick="toggleSubcard('w3-placeholder')">
-            <h3><span class="card-icon icon-yellow">📋</span> Full Week 3 Content — Placeholder</h3>
-            <span class="chevron">▼</span>
+            <h3>Full Week 3 content</h3>
+            <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
-            <p class="small">📌 Week 3 full content (MCQs, T/F, examples, quiz, mistakes, sims) to be populated using the Template System.</p>
+            <p class="small">Week 3 full content (MCQs, T/F, examples, quiz, mistakes, sims) to be populated using the Template System.</p>
           </div>
         </div>
 
@@ -1440,8 +837,8 @@ p + p { margin-top: 8px; }
 
     <div class="card open" id="sims-card">
       <div class="card-header" onclick="toggleCard('sims-card')">
-        <h2><span class="card-icon icon-green">🔬</span> Simulation Links</h2>
-        <span class="chevron">▼</span>
+        <h2>Simulations</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
         <p class="small">Explore PhET and Physics Classroom simulations linked to each week's topics. Open in a new tab during study sessions.</p>
@@ -1449,56 +846,50 @@ p + p { margin-top: 8px; }
         <div class="sim-grid">
 
           <div class="sim-card">
-            <div class="sim-icon">🏃</div>
             <div class="sim-title">Projectile Motion</div>
             <div class="sim-desc">Explore how launch angle and speed affect range and height. Best for Week 2–3 extension.</div>
             <div class="sim-observe">How does doubling speed change range?</div>
-            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/projectile-motion" target="_blank">Open PhET ↗</a>
+            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/projectile-motion" target="_blank">Open PhET <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
           <div class="sim-card">
-            <div class="sim-icon">📈</div>
             <div class="sim-title">Motion in 1D</div>
             <div class="sim-desc">Walk the dog simulation — connect position, velocity, and acceleration graphs visually.</div>
             <div class="sim-observe">When velocity is zero, what does the position graph look like?</div>
-            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/moving-man" target="_blank">Open PhET ↗</a>
+            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/moving-man" target="_blank">Open PhET <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
           <div class="sim-card">
-            <div class="sim-icon">↗️</div>
             <div class="sim-title">Vector Addition</div>
             <div class="sim-desc">Add vectors graphically and algebraically. See how components combine.</div>
             <div class="sim-observe">Add two equal vectors at 90° — what is the resultant angle?</div>
-            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/vector-addition" target="_blank">Open PhET ↗</a>
+            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/vector-addition" target="_blank">Open PhET <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
           <div class="sim-card">
-            <div class="sim-icon">🌍</div>
             <div class="sim-title">Free Fall &amp; Gravity</div>
             <div class="sim-desc">Drop objects in different gravitational fields. Observe how g affects fall time.</div>
             <div class="sim-observe">Drop a feather vs a ball — what changes on the Moon?</div>
-            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/gravity-and-orbits" target="_blank">Open PhET ↗</a>
+            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/gravity-and-orbits" target="_blank">Open PhET <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
           <div class="sim-card">
-            <div class="sim-icon">⚖️</div>
             <div class="sim-title">Forces &amp; Motion</div>
             <div class="sim-desc">Apply forces to objects and observe net force, friction, and acceleration.</div>
             <div class="sim-observe">What happens to acceleration when mass doubles but force stays the same?</div>
-            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/forces-and-motion-basics" target="_blank">Open PhET ↗</a>
+            <a class="sim-link" href="https://phet.colorado.edu/en/simulations/forces-and-motion-basics" target="_blank">Open PhET <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
           <div class="sim-card">
-            <div class="sim-icon">📊</div>
             <div class="sim-title">Graphing Position / Velocity</div>
             <div class="sim-desc">Physics Classroom — graph matching tool. Match the graph by moving the character.</div>
             <div class="sim-observe">How does the v-t graph look during uniform acceleration?</div>
-            <a class="sim-link" href="https://www.physicsclassroom.com/Physics-Interactives/1-D-Kinematics/Graph-That-Motion/Graph-That-Motion-Interactive" target="_blank">Open ↗</a>
+            <a class="sim-link" href="https://www.physicsclassroom.com/Physics-Interactives/1-D-Kinematics/Graph-That-Motion/Graph-That-Motion-Interactive" target="_blank">Open <svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>
           </div>
 
         </div>
 
-        <div class="teacher-only" style="margin-top:16px">
+        <div class="teacher-only">
           <p>Assign PhET labs as screen-captured evidence activities. Require students to: (1) sketch the setup, (2) record a data table, (3) describe one observation in their own words. Avoid turning these into passive viewing sessions.</p>
         </div>
 
@@ -1510,11 +901,11 @@ p + p { margin-top: 8px; }
 
     <div class="card open" id="quickquiz-card">
       <div class="card-header" onclick="toggleCard('quickquiz-card')">
-        <h2><span class="card-icon icon-purple">⚡</span> Quick Diagnostic Quiz</h2>
-        <span class="chevron">▼</span>
+        <h2>Quick diagnostic quiz</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
-        <p class="small" style="margin-bottom:14px">A 5-question cross-topic diagnostic. Use at the start of a session to identify gaps.</p>
+        <p class="small">A 5-question cross-topic diagnostic. Use at the start of a session to identify gaps.</p>
         <div id="quiz-main"></div>
       </div>
     </div>
@@ -1524,8 +915,8 @@ p + p { margin-top: 8px; }
 
     <div class="card" id="teacherpanel-card">
       <div class="card-header" onclick="toggleCard('teacherpanel-card')">
-        <h2><span class="card-icon icon-purple">👩‍🏫</span> Teacher Panel</h2>
-        <span class="chevron">▼</span>
+        <h2>Teacher panel</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
 
@@ -1536,12 +927,12 @@ p + p { margin-top: 8px; }
 
         <div class="subcard open" id="tp-modes">
           <div class="subcard-header" onclick="toggleSubcard('tp-modes')">
-            <h3>Mode System</h3><span class="chevron">▼</span>
+            <h3>Mode System</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
-            <ul style="font-size:14px;padding-left:18px;line-height:2">
+            <ul class="plain-list">
               <li><strong>Student Mode (default):</strong> Answers hidden. Hints available on demand. Minimal text. Staged reveals for solutions.</li>
-              <li><strong>Teacher Mode:</strong> All answers visible. Explanations shown. Teacher notes appear in purple. Toggle at top-right.</li>
+              <li><strong>Teacher Mode:</strong> All answers visible. Explanations shown. Teacher notes appear in shaded boxes. Toggle at top-right.</li>
               <li>CSS classes: <code>.teacher-only</code> = visible only in Teacher Mode. <code>.hint-block</code> = toggled by student. <code>.answer-reveal</code> = auto-shown in Teacher Mode.</li>
             </ul>
           </div>
@@ -1549,7 +940,7 @@ p + p { margin-top: 8px; }
 
         <div class="subcard" id="tp-add">
           <div class="subcard-header" onclick="toggleSubcard('tp-add')">
-            <h3>How to Add a New Week</h3><span class="chevron">▼</span>
+            <h3>How to Add a New Week</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <ol class="step-list">
@@ -1559,7 +950,7 @@ p + p { margin-top: 8px; }
               <li>Paste it after the Week 3 card.</li>
               <li>Update the <code>id</code> attributes to <code>week4-card</code>, <code>w4-concepts</code>, etc.</li>
               <li>Add your content to the <code>WEEK_TEMPLATE_SYSTEM</code> JS object (see Template Panel).</li>
-              <li>Add a nav link in <code>#sidenav</code>: <code>&lt;a href="#week4" class="nav-link"&gt;📓 Week 4&lt;/a&gt;</code>.</li>
+              <li>Add a nav link in <code>#sidenav</code>: <code>&lt;a href="#week4" class="nav-link"&gt;Week 4&lt;/a&gt;</code>.</li>
               <li>Add a card to the home week-nav-grid.</li>
               <li>Save and open in browser — no build step needed.</li>
             </ol>
@@ -1568,11 +959,11 @@ p + p { margin-top: 8px; }
 
         <div class="subcard" id="tp-quiz">
           <div class="subcard-header" onclick="toggleSubcard('tp-quiz')">
-            <h3>How to Add Quiz Questions</h3><span class="chevron">▼</span>
+            <h3>How to Add Quiz Questions</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
-            <p style="font-size:14px">Find the <code>QUIZ_BANKS</code> object in the JavaScript section. Each quiz is an array of question objects. Follow this structure:</p>
-            <pre style="background:#1e1c19;color:#d4cfc7;padding:12px;border-radius:8px;font-size:12px;margin-top:10px;overflow-x:auto">{
+            <p class="small">Find the <code>QUIZ_BANKS</code> object in the JavaScript section. Each quiz is an array of question objects. Follow this structure:</p>
+            <pre class="code-sample">{
   q: "Question text here?",
   type: "mcq",            // mcq | tf | numeric
   options: ["A","B","C","D"],
@@ -1580,13 +971,13 @@ p + p { margin-top: 8px; }
   explanation: "Why this answer is correct.",
   teacherNote: "Common mistake or teaching tip."
 }</pre>
-            <p style="font-size:13px;color:var(--text-muted);margin-top:8px">Then call <code>renderQuiz('quiz-container-id', 'quiz-bank-key')</code> to mount it.</p>
+            <p class="small mt-8">Then call <code>renderQuiz('quiz-container-id', 'quiz-bank-key')</code> to mount it.</p>
           </div>
         </div>
 
         <div class="subcard" id="tp-mcq">
           <div class="subcard-header" onclick="toggleSubcard('tp-mcq')">
-            <h3>How to Add MCQs to a Week</h3><span class="chevron">▼</span>
+            <h3>How to Add MCQs to a Week</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <ol class="step-list">
@@ -1607,8 +998,8 @@ p + p { margin-top: 8px; }
 
     <div class="card" id="template-card">
       <div class="card-header" onclick="toggleCard('template-card')">
-        <h2><span class="card-icon icon-purple">🧩</span> Week Template System</h2>
-        <span class="chevron">▼</span>
+        <h2>Week template system</h2>
+        <span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </div>
       <div class="card-body">
 
@@ -1619,7 +1010,7 @@ p + p { margin-top: 8px; }
 
         <div class="subcard open" id="ts-schema">
           <div class="subcard-header" onclick="toggleSubcard('ts-schema')">
-            <h3>Data Schema — Week Object</h3><span class="chevron">▼</span>
+            <h3>Data Schema — Week Object</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="template-panel">
@@ -1631,7 +1022,7 @@ p + p { margin-top: 8px; }
 
   <span class="cm-s">"week1"</span>: {
     <span class="cm-s">title</span>:    <span class="cm-s">"Units & Measurement"</span>,
-    <span class="cm-s">icon</span>:     <span class="cm-s">"📘"</span>,
+    <span class="cm-s">icon</span>:     <span class="cm-s">"ruler"</span>,
     <span class="cm-s">color</span>:    <span class="cm-s">"blue"</span>,   <span class="cm-c">// blue | green | yellow | red | purple</span>
 
     <span class="cm-s">concepts</span>: [
@@ -1732,7 +1123,7 @@ p + p { margin-top: 8px; }
 
         <div class="subcard" id="ts-quiz-schema">
           <div class="subcard-header" onclick="toggleSubcard('ts-quiz-schema')">
-            <h3>Quiz Bank Schema</h3><span class="chevron">▼</span>
+            <h3>Quiz Bank Schema</h3><span class="chevron"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
           </div>
           <div class="subcard-body">
             <div class="template-panel">
@@ -1782,7 +1173,7 @@ p + p { margin-top: 8px; }
 const WEEK_TEMPLATE_SYSTEM = {
   "week1": {
     title: "Units & Measurement",
-    icon: "📘",
+    icon: "ruler",
     color: "blue",
     concepts: [
       { title: "SI Base Units", body: "7 base units. Mechanics: metre (m), kilogram (kg), second (s)." },
@@ -1800,7 +1191,7 @@ const WEEK_TEMPLATE_SYSTEM = {
   },
   "week2": {
     title: "Kinematics (1D)",
-    icon: "📗",
+    icon: "graph",
     color: "green",
     formulas: [
       { label: "v = u + at",    eq: "v = u + at",    note: "no s" },
@@ -1814,7 +1205,7 @@ const WEEK_TEMPLATE_SYSTEM = {
   },
   "week3": {
     title: "Vectors & Forces",
-    icon: "📙",
+    icon: "vector",
     color: "yellow",
     formulas: [
       { label: "Newton 2nd Law", eq: "Fnet = ma", note: "net force, not applied force" },
@@ -1861,8 +1252,8 @@ const QUIZ_BANKS = {
     {
       q: "A measurement of 9.8 has 2 significant figures.",
       type: "tf",
-      correct: false,
-      explanation: "9.8 has 2 significant figures: 9 and 8. So this statement is actually TRUE. (Both digits are non-zero and significant.)"
+      correct: true,
+      explanation: "True. Both digits, 9 and 8, are non-zero, so both are significant."
     }
   ],
 
@@ -1938,23 +1329,13 @@ function toggleHint(id) {
 const modeToggle = document.getElementById('modeToggle');
 const modeLabel  = document.getElementById('mode-label');
 const modePill   = document.getElementById('modePill');
-const modeToggleLeft = document.getElementById('modeToggleLeft');
 let teacherMode = false;
 
 modeToggle.addEventListener('click', () => {
   teacherMode = !teacherMode;
   document.body.classList.toggle('teacher-mode', teacherMode);
-  if (teacherMode) {
-    modeLabel.textContent  = 'Teacher Mode';
-    modePill.textContent   = 'Student';
-    modeToggleLeft.textContent = 'Switch to';
-    modeLabel.style.color = 'var(--teacher)';
-  } else {
-    modeLabel.textContent  = 'Student Mode';
-    modePill.textContent   = 'Teacher';
-    modeToggleLeft.textContent = 'Switch to';
-    modeLabel.style.color = 'var(--text-muted)';
-  }
+  modeLabel.textContent = teacherMode ? 'Teacher mode' : 'Student mode';
+  modePill.textContent  = teacherMode ? 'student' : 'teacher';
 });
 
 // ══════════════════════════════════════════════
@@ -1980,13 +1361,13 @@ function initMCQs() {
         if (chosen === correct) {
           opt.classList.remove('selected');
           opt.classList.add('correct');
-          showFeedback(fbId, true, '✓ Correct! ' + explanation);
+          showFeedback(fbId, true, 'Correct. ' + explanation);
         } else {
           opt.classList.remove('selected');
           opt.classList.add('wrong');
           // highlight correct
           options.forEach(o => { if (o.dataset.val === correct) o.classList.add('correct'); });
-          showFeedback(fbId, false, '✗ Not quite. ' + explanation);
+          showFeedback(fbId, false, 'Not quite. ' + explanation);
         }
       });
 
@@ -2017,14 +1398,14 @@ function checkTF(qId, isTrue, clickedBtn, explanation) {
   if (isCorrect) {
     clickedBtn.classList.remove('disabled');
     clickedBtn.classList.add('correct');
-    showFeedback(fbId, true, '✓ Correct! ' + explanation);
+    showFeedback(fbId, true, 'Correct. ' + explanation);
   } else {
     clickedBtn.classList.add('wrong');
     // show correct answer
     buttons.forEach(b => {
       if ((b.textContent === 'True') === correct) b.classList.add('correct');
     });
-    showFeedback(fbId, false, '✗ Incorrect. ' + explanation);
+    showFeedback(fbId, false, 'Incorrect. ' + explanation);
   }
 }
 
@@ -2037,15 +1418,15 @@ function checkNumeric(baseId, correctAnswer, tolerance) {
   const val   = parseFloat(input.value);
 
   if (isNaN(val)) {
-    showFeedback(fbId, false, '✗ Please enter a number.');
+    showFeedback(fbId, false, 'Please enter a number.');
     return;
   }
 
   if (Math.abs(val - correctAnswer) <= tolerance) {
-    showFeedback(fbId, true, '✓ Correct! The answer is ' + correctAnswer + '.');
+    showFeedback(fbId, true, 'Correct. The answer is ' + correctAnswer + '.');
     input.style.borderColor = 'var(--green)';
   } else {
-    showFeedback(fbId, false, '✗ Not quite. The correct answer is ' + correctAnswer + '.');
+    showFeedback(fbId, false, 'Not quite. The correct answer is ' + correctAnswer + '.');
     input.style.borderColor = 'var(--red)';
   }
 }
@@ -2075,7 +1456,8 @@ function renderQuiz(containerId, bankKey) {
     current: 0,
     score: 0,
     answered: new Array(questions.length).fill(null),
-    total: questions.length
+    total: questions.length,
+    bankKey
   };
   quizStates[containerId] = state;
 
@@ -2099,7 +1481,7 @@ function buildQuizHTML(cid, questions, state) {
     </div>`;
   } else if (q.type === 'numeric') {
     optionsHTML = `<div class="num-input-row quiz-num" data-cid="${cid}">
-      <input type="number" class="num-input" id="${cid}-num-input" placeholder="Your answer...">
+      <input type="number" class="num-input" id="${cid}-num-input" placeholder="Your answer">
       <button class="check-btn" data-cid="${cid}">Check</button>
     </div>`;
   }
@@ -2111,14 +1493,14 @@ function buildQuizHTML(cid, questions, state) {
       </div>
       <div class="quiz-question-area" id="${cid}-q-area">
         <div class="quiz-counter">Question ${state.current + 1} of ${state.total}</div>
-        <div class="q-text" style="margin-bottom:12px">${q.q}</div>
+        <div class="q-text">${q.q}</div>
         ${optionsHTML}
         <div class="feedback" id="${cid}-fb"></div>
       </div>
       <div class="quiz-score-display" id="${cid}-score"></div>
       <div class="quiz-nav" id="${cid}-nav">
-        <span class="small">Score: <strong id="${cid}-score-live">0</strong>/${state.total}</span>
-        <button class="btn-primary" id="${cid}-next-btn" disabled>Next →</button>
+        <span class="small">Score: <strong id="${cid}-score-live">${state.score}</strong>/${state.total}</span>
+        <button class="btn-primary" id="${cid}-next-btn" disabled>Next question</button>
       </div>
     </div>`;
 }
@@ -2151,7 +1533,7 @@ function bindQuizEvents(cid, questions, state) {
       const fb = document.getElementById(cid + '-fb');
       if (fb) {
         fb.className = 'feedback ' + (isRight ? 'correct' : 'wrong');
-        fb.innerHTML = (isRight ? '✓ Correct! ' : '✗ Incorrect. ') + questions[state.current].explanation;
+        fb.innerHTML = (isRight ? 'Correct. ' : 'Incorrect. ') + questions[state.current].explanation;
       }
 
       const nextBtn = document.getElementById(cid + '-next-btn');
@@ -2180,7 +1562,7 @@ function bindQuizEvents(cid, questions, state) {
       const fb = document.getElementById(cid + '-fb');
       if (fb) {
         fb.className = 'feedback ' + (isRight ? 'correct' : 'wrong');
-        fb.innerHTML = (isRight ? '✓ Correct! ' : '✗ Incorrect. ') + questions[state.current].explanation;
+        fb.innerHTML = (isRight ? 'Correct. ' : 'Incorrect. ') + questions[state.current].explanation;
       }
       const nextBtn = document.getElementById(cid + '-next-btn');
       if (nextBtn) nextBtn.disabled = false;
@@ -2206,7 +1588,7 @@ function bindQuizEvents(cid, questions, state) {
       const fb = document.getElementById(cid + '-fb');
       if (fb) {
         fb.className = 'feedback ' + (isRight ? 'correct' : 'wrong');
-        fb.innerHTML = (isRight ? '✓ Correct! ' : '✗ Incorrect. Answer: ' + q.answer + '. ') + q.explanation;
+        fb.innerHTML = (isRight ? 'Correct. ' : 'Incorrect. Answer: ' + q.answer + '. ') + q.explanation;
       }
       const nextBtn = document.getElementById(cid + '-next-btn');
       if (nextBtn) nextBtn.disabled = false;
@@ -2232,7 +1614,7 @@ function showQuizResult(cid, state) {
   const pct = Math.round((state.score / state.total) * 100);
   let msg = '';
   let msgClass = '';
-  if (pct >= 80) { msg = 'Great work! You\'ve got a solid grip on this topic.'; msgClass = 'correct'; }
+  if (pct >= 80) { msg = 'You have a solid grip on this topic.'; msgClass = 'correct'; }
   else if (pct >= 50) { msg = 'Good effort. Review the questions you missed.'; msgClass = 'feedback'; msgClass = ''; }
   else { msg = 'Keep studying — revisit the Concept Summary and try again.'; msgClass = 'wrong'; }
 
@@ -2240,7 +1622,7 @@ function showQuizResult(cid, state) {
     <div class="quiz-wrapper">
       <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:100%"></div></div>
       <div class="quiz-score-display" style="display:block">
-        <div class="score-label">Your Score</div>
+        <div class="score-label">Your score</div>
         <div class="score-big">${state.score} / ${state.total}</div>
         <div class="score-label">${pct}%</div>
         <div class="score-feedback" style="background:${pct>=80?'var(--green-bg)':pct>=50?'var(--yellow-bg)':'var(--red-bg)'}; color:${pct>=80?'var(--green)':pct>=50?'var(--yellow)':'var(--red)'}">
@@ -2249,7 +1631,7 @@ function showQuizResult(cid, state) {
       </div>
       <div class="quiz-nav">
         <span class="small">Quiz complete</span>
-        <button class="btn-primary" onclick="renderQuiz('${cid}', '${state.bankKey || 'main'}')">Retry ↺</button>
+        <button class="btn-primary" onclick="renderQuiz('${cid}', '${state.bankKey || 'main'}')">Try again</button>
       </div>
     </div>`;
 }
@@ -2290,6 +1672,30 @@ function copyCode(preId) {
 // ══════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════
+// Phone menu
+const menuBtn = document.getElementById('menuBtn');
+function setMenu(open) {
+  document.body.classList.toggle('nav-open', open);
+  menuBtn.setAttribute('aria-expanded', open);
+}
+menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('nav-open')));
+document.getElementById('sidenav').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+
+// Keyboard access for the clickable headers and options
+const PRESSABLE = '.card-header, .subcard-header, .staged-step-header, .mcq-option';
+function makePressable() {
+  document.querySelectorAll(PRESSABLE).forEach(el => {
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    if (!el.matches('.mcq-option')) el.setAttribute('aria-expanded', el.parentElement.classList.contains('open'));
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') setMenu(false);
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches(PRESSABLE)) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('click', makePressable);
+
 document.addEventListener('DOMContentLoaded', () => {
   initMCQs();
 
@@ -2297,9 +1703,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQuiz('quiz-w1', 'w1');
   renderQuiz('quiz-main', 'main');
 
-  // Store bank keys for retry
-  quizStates['quiz-w1'] && (quizStates['quiz-w1'].bankKey = 'w1');
-  quizStates['quiz-main'] && (quizStates['quiz-main'].bankKey = 'main');
+  makePressable();
 });
 
 </script>
